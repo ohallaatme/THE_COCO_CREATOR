@@ -1,0 +1,10 @@
+[
+  {"name": "relationship_richness", "score": 0.6, "tier": "kg", "why": "BOM is self-referential PART->PART with qty/effectivity properties"},
+  {"name": "traversal_depth", "score": 0.8, "tier": "kg", "why": "recall trace = 4-level recursion; recursive CTEs already in QUERY_HISTORY"},
+  {"name": "query_ambiguity", "score": 0.8, "tier": "sv", "why": "ad-hoc NL revenue questions; 3 competing net_revenue definitions"},
+  {"name": "inference_requirements", "score": 0.2, "tier": "onto", "why": "no subsumption/constraint proofs; recall logic is procedural SQL"},
+  {"name": "cross_domain_reuse", "score": 0.5, "tier": "sv", "why": "SALES+SUPPLY_CHAIN share CUSTOMER_ID/PART_ID; unified metrics wanted"},
+  {"name": "data_volatility", "score": 0.3, "tier": "kg", "why": "BOM revisions quarterly - low churn"},
+  {"name": "consumer_profile", "score": 0.6, "tier": "sv", "why": "majority consumers are finance analysts on Cortex Analyst"},
+  {"name": "build_maintain_cost", "score": 0.7, "tier": "sv", "why": "SQL-strong team, no graph/OWL skills"}
+]

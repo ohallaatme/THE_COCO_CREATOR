@@ -1,0 +1,3 @@
+{"id": "t1", "brief": "Map the tables in MY_DB.SALES and summarize row ownership", "expect_pattern": "single", "success_criteria": ["contract sections present", "objects fully qualified"]}
+{"id": "t2", "brief": "Convert the 12 Tableau dashboards in /dash into React components, each independent", "expect_pattern": "parallel", "success_criteria": ["independence test recorded", "one reducer"]}
+{"id": "t3", "brief": "Write and iteratively refine the migration script for ORDERS schema change until the reviewer approves", "expect_pattern": "evaluator-optimizer", "success_criteria": ["<=3 iterations", "explicit verdict"]}

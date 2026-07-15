@@ -1,0 +1,10 @@
+{
+  "$comment": "MCP servers available to every session once registered. Adding a server is a G2 gate (docs/SECURITY.md). Scope per-agent via AGENT.md tool allow lists.",
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {"GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PAT}"}
+    }
+  }
+}

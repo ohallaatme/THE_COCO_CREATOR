@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""run_sql_write — G2 (blocks until human approval file exists; docs/HITL.md).
+Usage: .venv/bin/python .cortex/tools/run_sql_write "INSERT ..." --key <idempotency-key> [--rationale "..."]"""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sql_tools import main
+main("write")

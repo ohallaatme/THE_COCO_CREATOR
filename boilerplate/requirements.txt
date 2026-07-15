@@ -1,0 +1,5 @@
+# Python dependencies for this framework instance.
+# The core framework (hooks, evals, context_manager) is stdlib-only, so this
+# file starts empty. Add pinned deps here and re-run ./setup.sh (Windows:
+# setup.ps1) — they install into the instance's isolated .venv, e.g.:
+#   snowflake-connector-python   # governed SQL tools (.cortex/tools/)

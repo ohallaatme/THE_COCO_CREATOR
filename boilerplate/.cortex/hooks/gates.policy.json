@@ -1,0 +1,8 @@
+{
+  "never": ["drop_database", "drop_schema_prod", "read_secrets"],
+  "G3": ["deploy", "grant_role", "revoke_role"],
+  "G2": ["run_sql_write", "create_table", "alter_table", "merge", "delete", "update", "insert_shared"],
+  "G1": ["write_file", "run_shell"],
+  "default": "G0",
+  "cost_threshold_credits": 5
+}

@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>“Geppetto” — THE_COCO_CREATOR — Framework Dashboard</title>
+<style>
+/* Y2K chrome-futurism skin (owner spec 2026-07-12): deep-space navy grounds,
+   liquid-metal chrome, cyber lilac accent, glacier-blue interactive,
+   Blue Fairy cyan reserved for live/glow. Dark-first. */
+:root{
+  --bg:#0B0E16; --panel:#141A28; --glass:rgba(20,26,40,.72);
+  --ink:#E6ECF6; --ink-2:#8A95A8; --line:rgba(201,210,222,.22);
+  --chrome-a:#C9D2DE; --chrome-b:#7E8BA0;
+  --accent:#C0A8E8; --link:#82B4E8; --live:#59E0FF; --ok:#64D98A;
+  --done:#64D98A; --run:#59E0FF; --wait:#5C6678; --stars:1; --tang:#FFA05C; --ice:#9CCBF0;
+  --amber:#E8A33D; --coral:#E06C4F; --teal:#2E8B8B; --sky:#4F86C6; --violet:#7C5CBF; --green:#4C9A6A;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --display:'Futura','Century Gothic','Avenir Next','Trebuchet MS',sans-serif;
+  --sans:'Avenir Next','Avenir','Century Gothic','Futura','Segoe UI','Trebuchet MS',sans-serif;
+}
+/* deliberate single-look design: dark only (owner request 2026-07-12).
+   Hosts that stamp data-theme get the same dark palette either way. */
+:root{color-scheme:dark}
+:root[data-theme="light"], :root[data-theme="dark"]{
+  --bg:#0B0E16; --panel:#141A28; --glass:rgba(20,26,40,.72);
+  --ink:#E6ECF6; --ink-2:#8A95A8; --line:rgba(201,210,222,.22);
+  --chrome-a:#C9D2DE; --chrome-b:#7E8BA0;
+  --accent:#C0A8E8; --link:#82B4E8; --live:#59E0FF; --ok:#64D98A;
+  --done:#64D98A; --run:#59E0FF; --wait:#5C6678; --stars:1; --tang:#FFA05C; --ice:#9CCBF0;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17.5px/1.6 var(--sans);letter-spacing:.005em;margin:0;padding:32px 20px 64px;position:relative}
+/* starfield + faint scanlines, dark mode only, static (no motion) */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:var(--stars);
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(230,236,246,.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 14%, rgba(192,168,232,.5) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 68%, rgba(230,236,246,.35) 50%, transparent 51%),
+    radial-gradient(1px 1px at 31% 84%, rgba(89,224,255,.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 55%, rgba(230,236,246,.4) 50%, transparent 51%),
+    repeating-linear-gradient(0deg, rgba(230,236,246,.015) 0 1px, transparent 1px 4px)}
+@media (prefers-reduced-motion: reduce){body::before{display:none}}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:28px;position:relative;z-index:1}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 18px;border-bottom:1px solid var(--line);padding-bottom:18px}
+/* the one gradient showpiece: liquid-metal chrome clipped into the masthead */
+h1{font-family:var(--display);font-size:37px;font-weight:700;margin:0;letter-spacing:.12em;text-wrap:balance;
+   background:linear-gradient(168deg,var(--chrome-a) 12%,var(--chrome-b) 44%,var(--chrome-a) 62%,var(--chrome-b) 88%);
+   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+h1 .alias{background:none;-webkit-text-fill-color:var(--accent);color:var(--accent);letter-spacing:.04em;font-weight:500}
+h1 .wish{background:none;-webkit-text-fill-color:var(--live);color:var(--live);font-size:17.5px;vertical-align:16px;margin-left:6px;letter-spacing:0;
+  text-shadow:0 0 9px color-mix(in srgb,var(--live) 65%,transparent);animation:twinkle 3.4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.45;text-shadow:0 0 3px color-mix(in srgb,var(--live) 35%,transparent)}}
+@media (prefers-reduced-motion: reduce){h1 .wish{animation:none}}
+.chip.clock b{font-variant-numeric:tabular-nums;font-weight:600}
+.glyph{display:inline-block;vertical-align:-1px;margin-left:5px;opacity:.9}
+.glyph.whale{color:var(--link)}
+.glyph.cricket{color:var(--ok)}
+.sub{color:var(--ink-2);font-size:16px}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(8px);border-radius:9px;padding:2px 10px;font-size:14px;letter-spacing:.4px;font-family:var(--mono)}
+.chip b{color:var(--accent)}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.16em;color:var(--ice);margin:0 0 12px;font-weight:600;font-family:var(--mono)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.stat{background:var(--glass);backdrop-filter:blur(10px);padding:14px 16px}
+.stat .n{font-size:27.5px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1;font-family:var(--mono);color:var(--ice)}
+.stat .l{font-size:12.5px;color:var(--ink-2);letter-spacing:.08em;text-transform:uppercase;font-family:var(--mono)}
+.pipeline{display:flex;align-items:stretch;gap:10px;overflow-x:auto;padding-bottom:4px}
+.stage{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(8px);padding:10px 14px;border-radius:6px;font-size:15px;white-space:nowrap;color:var(--ink-2);align-self:center}
+.stage.now{border-color:color-mix(in srgb,var(--ice) 45%,var(--line));color:var(--ink)}
+.fan{display:flex;flex-direction:column;gap:6px}
+.fan .stage{align-self:stretch}
+.arrow{align-self:center;color:var(--wait);font-size:20.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:6px;padding:16px 16px 14px;border-top:3px solid var(--wsc);display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--display);letter-spacing:.03em}
+.pill{font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:10px;white-space:nowrap;font-family:var(--mono);color:var(--bg);background:var(--wait)}
+/* glow = alive: running state breathes Blue Fairy cyan; done states go still */
+.pill.run{background:var(--run);color:#08131A;animation:breathe 2.2s ease-in-out infinite;box-shadow:0 0 12px 2px color-mix(in srgb,var(--live) 55%,transparent)}
+.pill.done{background:var(--done);color:#07130B}
+@keyframes breathe{50%{box-shadow:0 0 22px 6px color-mix(in srgb,var(--live) 70%,transparent);opacity:.82}}
+@media (prefers-reduced-motion: reduce){.pill.run{animation:none}}
+.branch{font-family:var(--mono);font-size:14px;color:var(--ink-2)}
+.card ul{margin:0;padding-left:18px;font-size:15.5px;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.card .who{font-size:14px;color:var(--ink-2)}
+.panel{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:6px;padding:20px}
+.persona-grid{display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.prow{display:grid;grid-template-columns:minmax(184px,250px) 1fr;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:none}
+.prow>div{padding:10px 14px;font-size:15.5px}
+.prow .a{font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent);border-right:1px solid var(--line)}
+.prow.head>div{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-2);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:780px){.two{grid-template-columns:1fr}.prow{grid-template-columns:1fr}.prow .a{border-right:none;border-bottom:1px dashed var(--line)}}
+.std li{margin-bottom:6px}
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:780px){.topics{grid-template-columns:1fr}}
+.topic{border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--panel) 40%,transparent)}
+.topic h3{margin:0;font-size:16.5px;font-family:var(--display);letter-spacing:.05em}
+.topic p{margin:0;font-size:15.5px;color:var(--ink);max-width:70ch}
+.topic .apply{border-top:1px dashed var(--line);padding-top:8px;color:var(--ink-2)}
+.topic .apply::before{content:"applied ";text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--tang);font-weight:650;font-family:var(--mono)}
+.sf-tag{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;border:1px solid var(--line);border-radius:9px;padding:1px 7px;vertical-align:2px;color:var(--ink-2);font-family:var(--mono);font-weight:600}
+.sf-tag.live{border-color:var(--ok);color:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+ol.hitl{margin:0;padding-left:20px;font-size:16px;display:flex;flex-direction:column;gap:8px}
+ol.hitl li::marker{color:var(--tang);font-family:var(--mono);font-weight:700}
+a{color:var(--link)}
+footer{color:var(--ink-2);font-size:14px;border-top:1px solid var(--line);padding-top:14px;font-family:var(--mono)}
+
+/* execution graph: swimlanes + drill-in inspector */
+.xg{display:flex;flex-direction:column;gap:12px}
+.xg-lane{display:flex;align-items:flex-start;gap:10px}
+.xg-label{flex:0 0 106px;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-2);padding-top:10px;text-align:right}
+.xg-track{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1;min-width:0}
+.node{font-family:var(--mono);font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid var(--line);border-left:3px solid var(--nc,var(--wait));background:var(--glass);color:var(--ink);cursor:pointer;text-align:left;line-height:1.3}
+.node:hover{border-color:var(--nc,var(--ice))}
+.node:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.node.sel{background:color-mix(in srgb,var(--nc,var(--ice)) 16%,var(--panel));border-color:var(--nc)}
+.node.pend{border-style:dashed;color:var(--ink-2)}
+.xg-arrow{color:var(--wait);font-size:15px;font-family:var(--mono)}
+.xg-par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;flex:1}
+.xg-col{display:flex;flex-direction:column;gap:5px;border:1px dashed var(--line);border-radius:6px;padding:8px}
+.xg-col .node{width:100%}
+.xg-col-h{font-family:var(--display);font-size:14px;letter-spacing:.05em;color:var(--ink);padding:0 2px 2px}
+.inspector{border:1px solid var(--line);border-left:3px solid var(--ic,var(--ice));border-radius:6px;background:color-mix(in srgb,var(--panel) 55%,transparent);padding:14px 16px;min-height:74px}
+.inspector h3{margin:0 0 6px;font-family:var(--display);font-size:16.5px}
+.inspector p{margin:0 0 8px;font-size:15.5px;max-width:78ch}
+.inspector dl{margin:6px 0 0;display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:4px 12px;font-size:14.5px}
+.inspector dt{font-family:var(--mono);color:var(--accent)}
+.inspector dd{margin:0;color:var(--ink-2)}
+.xg-hint{font-size:14px;color:var(--ink-2);font-family:var(--mono)}
+/* concurrency bands: dashed brackets that make parallel execution unmissable */
+.xg-band{position:relative;border:2px dashed var(--bc,var(--live));border-radius:8px;padding:22px 10px 10px;flex:1;min-width:min(100%,340px)}
+.xg-band-tag{position:absolute;top:-10px;left:14px;max-width:calc(100% - 28px);background:var(--bg);padding:0 8px;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--bc,var(--live));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 8px color-mix(in srgb,var(--bc,var(--live)) 45%,transparent)}
+.xg-band .xg-par{flex:initial}
+
+/* mini diagrams: one family of simple shapes, every one drills in */
+.mini{display:inline-flex;flex-direction:column;flex:none;width:158px;background:color-mix(in srgb,var(--panel) 55%,transparent);border:1px solid var(--line);border-radius:6px;padding:7px 7px 5px;cursor:pointer;vertical-align:top;text-align:center}
+.mini:hover{border-color:var(--mc,var(--ice))}
+.mini:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.mini svg{display:block;width:100%;height:auto}
+.mini-cap{display:block;font:600 9.5px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);margin-top:5px}
+.mini:hover .mini-cap{color:var(--mc,var(--ice))}
+.mini.fr{float:right;margin:2px 0 8px 14px}
+.prow>div{display:flow-root}
+.minirow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+/* the shared svg vocabulary: mb box, ml line, mah arrowhead, mfa filled accent, mt text; *a = accent via --mc */
+.mb{fill:color-mix(in srgb,var(--panel) 85%,transparent);stroke:var(--ink-2);stroke-width:1.5}
+.mba{stroke:var(--mc,var(--ice))}
+.ml{stroke:var(--ink-2);stroke-width:1.5;fill:none}
+.mla{stroke:var(--mc,var(--ice))}
+.mdash{stroke-dasharray:4 3}
+.mah{fill:var(--ink-2);stroke:none}
+.maha{fill:var(--mc,var(--ice));stroke:none}
+.mfa{fill:color-mix(in srgb,var(--mc,var(--ice)) 28%,var(--panel));stroke:var(--mc,var(--ice));stroke-width:1.5}
+.mt{fill:var(--ink-2);font:600 8px var(--mono);letter-spacing:.04em}
+.mta{fill:var(--mc,var(--ice))}
+.mti{fill:var(--ink)}
+.mx{stroke:var(--coral);stroke-width:1.5;fill:none}
+/* drill-in modal: one mechanism for every mini */
+.mmask{position:fixed;inset:0;z-index:60;background:rgba(5,7,13,.72);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:22px}
+.mmask[hidden]{display:none}
+.mmodal{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--mc,var(--ice));border-radius:8px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px 24px;position:relative}
+.mmodal h3{margin:12px 0 6px;font-family:var(--display);font-size:19px;letter-spacing:.04em}
+.mmodal p{margin:0;font-size:15.5px;max-width:70ch}
+.mm-where{margin-top:10px;font-family:var(--mono);font-size:13px;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:8px}
+.mm-fig svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+.mm-close{position:absolute;top:10px;right:12px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink-2);font:16px/1 var(--mono);width:28px;height:28px;cursor:pointer}
+.mm-close:hover{color:var(--ink);border-color:var(--ice)}
+/* modal upper strip: what the concept does for you IN THIS FRAMEWORK */
+.mm-use{margin:10px 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--mc,var(--ice)) 40%,var(--line));border-left:3px solid var(--mc,var(--ice));border-radius:6px;background:color-mix(in srgb,var(--mc,var(--ice)) 9%,var(--glass));font-size:15px;line-height:1.55;max-width:none}
+.mm-use::before{content:"in this framework";display:block;font:650 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mc,var(--ice));margin-bottom:4px}
+.mm-links{margin-top:10px;font-family:var(--mono);font-size:13px;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.mm-links a{color:var(--link);text-decoration:none;border-bottom:1px dotted color-mix(in srgb,var(--link) 55%,transparent)}
+.mm-links a:hover{color:var(--live);border-bottom-color:var(--live)}
+/* concept-level disclosure: same chevron vocabulary as the section folds, smaller */
+details.rx{margin:7px 0 0;max-width:70ch}
+details.rx>summary{cursor:pointer;user-select:none;list-style:none;display:inline-block;font:600 12.5px/1.5 var(--mono);letter-spacing:.08em;color:var(--accent)}
+details.rx>summary::-webkit-details-marker{display:none}
+details.rx>summary::before{content:"\25BC";display:inline-block;margin-right:7px;font-size:10.5px;transform:rotate(-90deg);transition:transform .18s ease}
+details.rx[open]>summary::before{transform:rotate(0)}
+details.rx>summary:hover{color:var(--live)}
+details.rx>.rx-body{margin:6px 0 2px;padding:7px 0 2px 12px;border-left:2px solid color-mix(in srgb,var(--accent) 40%,var(--line));font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+details.rx>.rx-body b{color:var(--ink);font-weight:600}
+details.rx>.rx-body code{font-size:13px;overflow-wrap:anywhere}
+details.rx>.rx-body .term-body pre{font-size:12.5px;line-height:1.6}
+details.rx>.rx-body .term{margin:8px 0}
+.rx-ill{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;border:1px solid var(--line);border-radius:9px;padding:1px 7px;color:var(--ink-2);font-family:var(--mono);font-weight:600;white-space:nowrap}
+details.mm-code>summary{cursor:pointer;user-select:none;list-style:none;display:inline-block;font:600 12.5px/1.5 var(--mono);letter-spacing:.08em;color:var(--accent)}
+details.mm-code>summary::-webkit-details-marker{display:none}
+details.mm-code>summary::before{content:"\25BC";display:inline-block;margin-right:7px;font-size:10.5px;transform:rotate(-90deg);transition:transform .18s ease}
+details.mm-code[open]>summary::before{transform:rotate(0)}
+details.mm-code>summary:hover{color:var(--live)}
+details.mm-code{margin-top:12px}
+details.mm-code .term{margin:8px 0 2px}
+details.mm-code .term-body pre{font-size:12.5px;line-height:1.6}
+/* plain-language line under every clickable concept */
+.lay{margin:9px 0 0;font-size:15px;line-height:1.55;color:var(--ink);max-width:70ch}
+.lay .lk{font:650 11.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mc,var(--ice));margin-right:7px}
+.lay .wild{font:650 11.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--tang)}
+
+/* repo map: one glass card per folder + adoption-mode cards */
+.rm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+@media(max-width:700px){.rm-grid{grid-template-columns:1fr}}
+.rm-card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.rm-card h3{margin:0;font-family:var(--mono);font-size:19px;font-weight:650;color:var(--accent);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rm-p{margin:0;font-size:16px;line-height:1.6;color:var(--ink)}
+.rm-kids{margin:0;padding:0 0 0 12px;list-style:none;display:flex;flex-direction:column;gap:4px;border-left:2px solid var(--line)}
+.rm-kids li{font-size:15px;line-height:1.6;color:var(--ink)}
+.rm-kids .k{font-family:var(--mono);color:var(--ice)}
+.rm-tag{font-size:11px;text-transform:uppercase;letter-spacing:.09em;border:1px solid var(--tc,var(--line));color:var(--tc,var(--ink-2));border-radius:9px;padding:1px 8px;font-family:var(--mono);font-weight:600;white-space:nowrap}
+.rm-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px}
+.rm-modes .rm-card{border-top:3px solid var(--tc,var(--line))}
+.rm-modes h3{font-family:var(--display);color:var(--ink);font-size:18.5px;letter-spacing:.03em}
+.rm-lab{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--tc,var(--ink-2));font-weight:650}
+
+/* terminal windows */
+.term{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--bg) 72%,var(--panel));margin:0 0 10px}
+.term-bar{display:flex;align-items:center;gap:7px;padding:7px 12px;background:var(--glass);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--ink-2);letter-spacing:.08em}
+.term-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.term-body{padding:12px 14px;overflow-x:auto}
+.term-body pre{margin:0;font-family:var(--mono);font-size:14.5px;line-height:1.75;white-space:pre;color:var(--ink)}
+.term .tp{color:var(--ice);user-select:none}
+.term .tc{color:var(--wait);font-style:italic}
+.term .ts{color:var(--accent)}
+/* tokenizer classes (window.HL) — same palette as the hand-marked tp/tc/ts */
+.term .hl-c{color:var(--wait);font-style:italic}
+.term .hl-s{color:var(--accent)}
+.term .hl-k{color:var(--ice)}
+.term .hl-n{color:var(--tang)}
+.term .hl-d{color:var(--live)}
+.term .hl-f{color:var(--link)}
+.term .hl-p{color:var(--ice);user-select:none}
+
+/* pick-your-path panel */
+#paths .rm-modes{grid-template-columns:1fr 1fr}
+@media(max-width:900px){#paths .rm-modes{grid-template-columns:1fr}}
+#paths .term-bar .os{margin-left:auto;color:var(--tc,var(--ink-2));font-weight:650;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
+#paths .term-body pre{font-size:12.5px;line-height:1.7}
+#paths .term{margin:0 0 8px}
+#paths .rm-note{font-size:13.5px;color:var(--ink-2);margin:2px 0 0;line-height:1.55}
+#paths .rm-note code{font-size:12.5px}
+
+code{font-family:var(--mono);font-size:14.5px;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>&ldquo;Geppetto&rdquo; <span class="alias">THE_COCO_CREATOR</span><span class="wish" title="when you wish upon a star">&#10022;</span></h1>
+  <span class="sub">Concurrent build-out &middot; framework dashboard</span>
+  <span class="chip">persona <b>&ldquo;Pinocchio&rdquo;</b></span>
+  <span class="chip">any coding agent + <b>&ldquo;coco&rdquo;</b></span>
+  <span class="chip clock" title="live local time">clock <b id="ws-clock">--:--:--</b></span>
+</header>
+
+<section class="panel">
+<h2>About me</h2>
+<!-- tpl:block about-intro -->
+<p style="max-width:72ch;font-size:16px;margin:0 0 10px">
+<strong>&ldquo;Geppetto&rdquo; (THE_COCO_CREATOR)</strong> is a reusable template for building <strong>governed multi-agent
+systems</strong> &mdash; runtime-agnostic by design, working identically in <strong>your AI coding assistant</strong> and
+<strong>Cortex Code (&ldquo;Coco&rdquo;)</strong>: same files, same gates, same protocols. Nothing in it is a running
+service; it is conventions, specifications, policies, and algorithms, with the agent runtime supplying the model
+loop, tools, and subagent spawning. Everything follows from one fact &mdash; <em>sessions do not persist and context
+windows are finite</em> &mdash; so files are the only durable memory, summaries are the only channel between agents,
+and every token is a spending decision.</p>
+<!-- tpl:endblock about-intro -->
+<p style="max-width:72ch;font-size:16px;margin:0 0 10px">
+What you get: <strong>every universal component a multi-agent system needs, pre-built</strong> &mdash; role
+definitions, eight orchestration topologies with a scored selector, HITL gates, context management, memory,
+agent-to-agent comms, evals, and observability. A custom pipeline stops being an engineering project and becomes a
+<em>composition choice</em>: pick a topology (or let <code>/pattern-select</code> pick it), define roles as AGENT.md
+files, wire tools with gate classes. Honesty check (the growing-nose rule): it is text-and-SQL-first, <strong>not
+yet multimodal</strong> &mdash; the on-ramp is confirmed on-account but unwired, and the components table below
+labels real versus roadmap.</p>
+<p style="max-width:72ch;font-size:16px;margin:0 0 10px">
+To start: run the five commands below &mdash; the wizard walks you through naming, persona, and kickoff. Different
+goal? <a href="#paths" style="color:var(--link)">Pick your path</a> maps every way in &mdash; full instance, existing
+repo, single library, or Snowflake distribution &mdash; with copy-paste commands for macOS and Windows.</p>
+<h2 style="margin-top:16px">Get started in five commands</h2>
+<p style="font-size:14.5px;color:var(--ink-2);margin:0 0 8px">New here? The <a href="https://github.com/ohallaatme/THE_COCO_CREATOR#readme" style="color:var(--link)">README</a> is the step-by-step getting-started guide (the questions you answer, the terminal/PowerShell commands, and the feedback loop). This page is the technical deep-dive.</p>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span></div><div class="term-body"><pre><span class="tp">$</span> git clone https://github.com/ohallaatme/THE_COCO_CREATOR.git <span class="ts">&amp;&amp;</span> cd THE_COCO_CREATOR
+<span class="tp">$</span> ./start.sh /path/to/my-project --git   <span class="tc"># guided wizard: names, persona, kickoff prompt generated for you</span>
+<span class="tp">$</span> ./setup.sh   <span class="tc"># one shot: .venv + deps + evals &mdash; expect all cases green (Windows: setup.ps1)</span>
+<span class="tp">$</span> cursor .      <span class="tc"># or: claude, cortex  (open the target dir first; paste the generated kickoff as your first message)</span>
+<span class="tp">&gt;</span> /pattern-select <span class="ts">"&lt;describe the task&gt;"</span>   <span class="tc"># start every task here</span></pre></div></div>
+<p style="font-size:14.5px;color:var(--ink-2);margin:8px 0 0">Windows: <code>.\start.ps1</code> and <code>py -3</code> in place of <code>python3</code>. Then tune <code>.cortex/hooks/gates.policy.json</code> to your risk appetite, add Snowflake credentials to <code>connections.toml</code> (0600, never committed), and let the gates do their job.</p>
+</section>
+
+<section class="panel" id="paths">
+<h2>Pick your path &mdash; four ways in, with the commands for each</h2>
+<p class="xg-hint" style="margin:0 0 4px">every path shows both macOS/Linux and Windows &mdash; copy, paste, go</p>
+<p style="font-size:14.5px;color:var(--ink-2);margin:0 0 12px">Prerequisites everywhere: git + python3 &mdash; macOS: <code>xcode-select --install</code> (or Homebrew) &middot; Windows: <code>winget install Git.Git Python.Python.3.12</code>.</p>
+<div class="rm-modes">
+
+<div class="rm-card" id="path-a" style="--tc:var(--amber)"><h3>A &middot; Spawn a full instance <span class="rm-tag" style="--tc:var(--amber)">start.sh &middot; guided wizard</span></h3>
+<p class="rm-p">The front door. One wizard run scaffolds a complete governed instance &mdash; agents, gates, context manager, mailboxes, evals, themed dashboard, and a generated <code>KICKOFF_PROMPT.md</code>.</p>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span><span class="os">macOS / Linux</span></div><div class="term-body"><pre data-lang="bash">$ git clone https://github.com/ohallaatme/THE_COCO_CREATOR.git &amp;&amp; cd THE_COCO_CREATOR
+$ ./start.sh ~/projects/my-instance --git   # wizard: name, alias, persona, mission, project type, palette
+$ cd ~/projects/my-instance &amp;&amp; ./setup.sh   # .venv + deps + evals, one shot
+$ cursor .   # or: claude, cortex &mdash; paste the generated KICKOFF_PROMPT.md as your first message</pre></div></div>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span><span class="os">Windows &mdash; PowerShell</span></div><div class="term-body"><pre data-lang="bash">&gt; git clone https://github.com/ohallaatme/THE_COCO_CREATOR.git; cd THE_COCO_CREATOR
+&gt; .\start.ps1 C:\projects\my-instance --git
+&gt; cd C:\projects\my-instance; .\setup.ps1
+&gt; cursor .   # or: claude, cortex &mdash; paste the generated KICKOFF_PROMPT.md as your first message</pre></div></div>
+<p class="rm-note">The wizard prompts for name, alias, persona, mission, <b>project type</b> (coding = your AI coding assistant, the default / coco = Cortex Code &ldquo;Coco&rdquo; / combined = both &mdash; the kickoff then says which terminal(s) to launch), palette, theme song. Power flags: <code>--scope</code> / <code>--scope-file</code> to hand it a decided architecture, <code>--first-task</code> to override the Phase-0 default, <code>--yes</code> for non-interactive runs.</p></div>
+
+<div class="rm-card" id="path-b" style="--tc:var(--violet)"><h3>B &middot; Add it to an existing repo <span class="rm-tag" style="--tc:var(--violet)">scaffold.sh &middot; non-interactive</span></h3>
+<p class="rm-p">Already have a codebase? Drop the full kit into it &mdash; same files as Path A, no wizard, no questions asked. Scaffold places no kickoff; you write or paste one yourself.</p>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span><span class="os">macOS / Linux</span></div><div class="term-body"><pre data-lang="bash">$ ./scaffold.sh /path/to/your-repo --git --persona persona/PERSONA.md
+$ cd /path/to/your-repo &amp;&amp; ./setup.sh   # .venv + deps + evals
+$ cursor .   # or: claude, cortex &mdash; first message: your kickoff (identity, scope, first task)</pre></div></div>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span><span class="os">Windows &mdash; PowerShell</span></div><div class="term-body"><pre data-lang="bash">&gt; .\scaffold.ps1 C:\path\to\your-repo --git --persona persona\PERSONA.md
+&gt; cd C:\path\to\your-repo; .\setup.ps1
+&gt; cursor .   # or: claude, cortex &mdash; first message: your kickoff (identity, scope, first task)</pre></div></div>
+<p class="rm-note">Refuses a directory that already contains <code>AGENTS.md</code> unless <code>--force</code>; omit <code>--persona</code> to get a skeleton persona file to fill in. Prefer generated identity + kickoff? Use <a href="#path-a">Path A</a>.</p></div>
+
+<div class="rm-card" id="path-c" style="--tc:var(--sky)"><h3>C &middot; &Agrave; la carte: the context manager <span class="rm-tag" style="--tc:var(--sky)">context_manager/ &middot; library</span></h3>
+<p class="rm-p">Just the algorithms &mdash; tier budgets, fused relevance scoring, MMR selection under a token budget, hysteresis compaction, memory lifecycle &mdash; as a pure-stdlib package you copy into any Python project.</p>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span><span class="os">copy it in</span></div><div class="term-body"><pre data-lang="bash">$ cp -R context_manager /path/to/project/   # Windows: Copy-Item -Recurse context_manager C:\path\to\project\</pre></div></div>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span><span class="os">your_project.py</span></div><div class="term-body"><pre data-lang="python">from context_manager import Item, fused_scores, select
+
+items = [Item(id="doc#1", text=open("notes.md").read(), cost=900),
+         Item(id="doc#2", text=open("schema.sql").read(), cost=400)]
+scores = fused_scores("optimize the nightly load", items)  # emb + BM25 + entity, recency-decayed
+picked = select(items, scores, budget=2000)  # MMR: relevant AND non-redundant, under budget</pre></div></div>
+<p class="rm-note">Runs on the stdlib alone; <code>embeddings.py</code> upgrades scoring when Snowflake credentials exist and degrades to the lexical scorer when they don&rsquo;t. Full math: <code>docs/ALGORITHMS.md</code>. Shipping skills to teammates instead? <a href="#path-d">Path D</a>.</p></div>
+
+<div class="rm-card" id="path-d" style="--tc:var(--teal)"><h3>D &middot; Distribute: plugin &amp; Native App <span class="rm-tag" style="--tc:var(--teal)">packaging/ &middot; gated deploy</span></h3>
+<p class="rm-p">Package the CLI layer as a Cortex Code plugin for teammates, and the Snowflake server layer as a snow CLI Native App project. Builds are local-only; anything touching a live account is human-gated.</p>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span><span class="os">macOS / Linux</span></div><div class="term-body"><pre data-lang="bash">$ python3 packaging/build_plugin.py           # &rarr; dist/plugin/&lt;name&gt;/ (--include agents|hooks|mcp to opt in)
+$ cortex plugin validate dist/plugin/&lt;name&gt;
+$ cortex plugin install dist/plugin/&lt;name&gt;    # or ship the dir / a git URL to teammates
+$ python3 packaging/build_native_app.py       # &rarr; dist/native_app/&lt;name&gt;/
+# deploying runs SQL against your account &mdash; G2/G3 human gate first:
+# snow app deploy &amp;&amp; snow app run</pre></div></div>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span><span class="os">Windows &mdash; PowerShell</span></div><div class="term-body"><pre data-lang="bash">&gt; py -3 packaging\build_plugin.py
+&gt; cortex plugin validate dist\plugin\&lt;name&gt;; cortex plugin install dist\plugin\&lt;name&gt;
+&gt; py -3 packaging\build_native_app.py</pre></div></div>
+<p class="rm-note"><code>dist/</code> is gitignored build output &mdash; rebuild from source, never commit it. Full flags, provenance files, and the hooks/MCP security warning: <code>packaging/README.md</code>.</p></div>
+
+</div>
+</section>
+
+<section class="panel" id="repo-map">
+<h2>Repo map &mdash; what each folder does, and how much of it you take</h2>
+<p class="xg-hint" style="margin:0 0 12px">tags tie each folder to the adoption mode(s) below that use it</p>
+<div class="rm-grid">
+<div class="rm-card"><h3>.cortex/ <span class="rm-tag" style="--tc:var(--amber)">whole framework</span> <span class="rm-tag" style="--tc:var(--sky)">&agrave; la carte</span></h3>
+<p class="rm-p">The agent layer: roles, skills, gate policy, tools, and all durable state &mdash; plus the team roster and MCP registry.</p>
+<ul class="rm-kids">
+<li><span class="k">agents/</span> role definitions + topology templates</li>
+<li><span class="k">skills/</span> incl. knowledge-representation</li>
+<li><span class="k">hooks/</span> gates.policy.json, session bootstrap</li>
+<li><span class="k">tools/</span> SQL tools, gate_review, coco_dispatch</li>
+<li><span class="k">state/</span> PLAN, DECISIONS, mailboxes, traces</li>
+</ul></div>
+<div class="rm-card"><h3>context_manager/ <span class="rm-tag" style="--tc:var(--sky)">&agrave; la carte</span></h3>
+<p class="rm-p">The algorithms, dependency-free stdlib Python &mdash; importable into any project as-is.</p>
+<ul class="rm-kids">
+<li><span class="k">budget.py</span> tier budgets, &tau;=0.60</li>
+<li><span class="k">scoring.py &middot; selector.py</span> fused scoring + MMR</li>
+<li><span class="k">compactor.py</span> hysteresis compaction</li>
+<li><span class="k">envelopes.py</span> A2A make/send/ack/dedupe</li>
+<li><span class="k">embeddings.py</span> Cortex embeddings (needs creds)</li>
+</ul></div>
+<div class="rm-card"><h3>harness/ <span class="rm-tag" style="--tc:var(--amber)">whole framework</span> <span class="rm-tag" style="--tc:var(--sky)">&agrave; la carte</span></h3>
+<p class="rm-p"><code>runner.py</code> &mdash; the headless agent loop: loads an AGENT.md, allocates budgets, injects memory, subprocesses your agent CLI (<code>AGENT_CLI</code>) via a swappable executor.</p></div>
+<div class="rm-card"><h3>packaging/ <span class="rm-tag" style="--tc:var(--sky)">&agrave; la carte</span> <span class="rm-tag" style="--tc:var(--teal)">snowflake-side</span></h3>
+<p class="rm-p">Distribution builders &mdash; local build only, zero deploys, zero network.</p>
+<ul class="rm-kids">
+<li><span class="k">build_plugin.py</span> Cortex Code plugin</li>
+<li><span class="k">build_native_app.py</span> snow CLI Native App project</li>
+<li><span class="k">README.md</span> formats, flags, verification ledger</li>
+</ul></div>
+<div class="rm-card"><h3>scaffold.sh|ps1 <span class="rm-tag" style="--tc:var(--amber)">whole framework</span></h3>
+<p class="rm-p">Spawn a new instance (<code>--persona</code>) &mdash; or take the guided path once the start wizard lands.</p>
+<ul class="rm-kids">
+<li><span class="k">start.sh|ps1</span> guided wizard &middot; lands with PR #9</li>
+<li><span class="k">tools/</span> start_wizard, make_template &middot; PR #9</li>
+<li><span class="k">templates/</span> dashboard theme tokens &middot; PR #9</li>
+</ul></div>
+<div class="rm-card"><h3>boilerplate/ <span class="rm-tag" style="--tc:var(--amber)">whole framework</span></h3>
+<p class="rm-p">What scaffold copies into every new instance &mdash; the template within the template, kept in sync as the instance learns.</p></div>
+<div class="rm-card"><h3>persona/ <span class="rm-tag" style="--tc:var(--amber)">whole framework</span></h3>
+<p class="rm-p"><code>PERSONA.md</code> &mdash; the archetype, mapped beat-by-beat to enforced mechanisms; never user-facing roleplay.</p></div>
+<div class="rm-card"><h3>contracts/ <span class="rm-tag" style="--tc:var(--sky)">&agrave; la carte</span></h3>
+<p class="rm-p">The shapes every returned message must follow.</p>
+<ul class="rm-kids">
+<li><span class="k">*-summary.md</span> per-role summary contracts</li>
+<li><span class="k">envelope.schema.json</span> the A2A message schema</li>
+</ul></div>
+<div class="rm-card"><h3>evals/ <span class="rm-tag" style="--tc:var(--amber)">whole framework</span> <span class="rm-tag" style="--tc:var(--sky)">&agrave; la carte</span></h3>
+<p class="rm-p"><code>run_evals.py</code> + <code>tasks.jsonl</code> &mdash; 8 cases, patterns + guardrails; the CI gate for agent behavior. The pattern is copy-paste portable.</p></div>
+<div class="rm-card"><h3>tests/</h3>
+<p class="rm-p">Unit tests: envelopes, harness, embeddings, knowledge-representation scoring, packaging.</p></div>
+<div class="rm-card"><h3>docs/</h3>
+<p class="rm-p">GUIDE, PATTERNS, HITL, A2A-PROTOCOL, SECURITY, &hellip; &mdash; and this page (<code>docs/index.html</code>, self-contained).</p></div>
+</div>
+
+<h3 style="font-family:var(--display);font-size:16.5px;margin:14px 0 8px">Take the whole framework, or just the components</h3>
+<div class="rm-modes">
+<div class="rm-card" style="--tc:var(--amber)"><h3>The whole framework <span class="rm-tag" style="--tc:var(--amber)">whole framework</span></h3>
+<p class="rm-p"><span class="rm-lab">you get</span><br>A complete instance via <code>./start.sh</code> (guided wizard, PR #9) or <code>./scaffold.sh /path --git --persona &hellip;</code> &mdash; Windows: <code>.\start.ps1</code> / <code>.\scaffold.ps1</code>. Agents, gates, context manager, mailboxes, evals, dashboard, all wired.</p>
+<p class="rm-p"><span class="rm-lab">you need</span><br>python3; <code>./setup.sh</code> (Windows: <code>setup.ps1</code>) for the venv + evals; Snowflake credentials only once the SQL tools are used.</p>
+<details class="rx"><summary>setup &amp; use &rarr;</summary><div class="rx-body">
+<b>Set up</b> &mdash; full copy-paste commands, both OSes: <a href="#path-a">Path A &middot; spawn a full instance &uarr;</a> (wizard) or <a href="#path-b">Path B &middot; existing repo &uarr;</a> (scaffold, no wizard).<br>
+<b>Use it</b> &mdash; open the instance in your agent runtime (<code>cursor</code>, <code>claude</code>, or <code>cortex</code>) and paste <code>KICKOFF_PROMPT.md</code> as your first message. The agent runs <code>/pattern-select</code>, writes PLAN.md, and STOPS at a TEAM BRIEF until you approve. Writes pause at gates you clear with <code>python3 .cortex/tools/gate_review.py</code> (your terminal only &mdash; agents are refused).<br>
+<b>More</b> &mdash; <code>docs/GUIDE.md</code>, <code>docs/HITL.md</code>.
+</div></details></div>
+<div class="rm-card" style="--tc:var(--sky)"><h3>&Agrave; la carte <span class="rm-tag" style="--tc:var(--sky)">&agrave; la carte</span></h3>
+<p class="rm-p"><span class="rm-lab">you get</span><br><code>context_manager/</code> standalone on the stdlib (only <code>embeddings.py</code> wants credentials &mdash; it degrades to the lexical scorer without them); the SQL tools + gate policy as a governed-SQL layer; <code>.cortex/skills/</code> dropped into any agent-runtime setup &mdash; or shipped as a plugin via <code>packaging/build_plugin.py</code>.</p>
+<p class="rm-p"><span class="rm-lab">you need</span><br>python3 only &mdash; plus <code>snowflake-connector-python</code> + <code>connections.toml</code> for the SQL layer.</p>
+<details class="rx"><summary>setup &amp; use &rarr;</summary><div class="rx-body">
+<b>Context manager</b> &mdash; copy command + a working scored-selection snippet: <a href="#path-c">Path C &middot; the context_manager library &uarr;</a>.<br>
+<b>Governed SQL layer</b> &mdash; copy <code>.cortex/tools/</code> + <code>.cortex/hooks/gates.policy.json</code>; <code>pip install snowflake-connector-python</code> (both OSes); create <code>connections.toml</code> at the project root &mdash; macOS/Linux: <code>chmod 600 connections.toml</code>, Windows: restrict via file Properties &rarr; Security. Reads run free (G0); writes stop at gates until <code>gate_review.py</code> approval.<br>
+<b>Skills as a plugin</b> &mdash; build / validate / install commands, both OSes: <a href="#path-d">Path D &middot; distribute &uarr;</a>.<br>
+<b>More</b> &mdash; <code>packaging/README.md</code>, <code>docs/ALGORITHMS.md</code>.
+</div></details></div>
+<div class="rm-card" style="--tc:var(--teal)"><h3>Snowflake-side only <span class="rm-tag" style="--tc:var(--teal)">snowflake-side</span></h3>
+<p class="rm-p"><span class="rm-lab">you get</span><br>A snow CLI Native App project from <code>packaging/build_native_app.py</code>: application roles mirroring the RO/RW design, trace/event tables, a <code>core.embed_text</code> wrapper.</p>
+<p class="rm-p"><span class="rm-lab">you need</span><br>The snow CLI &mdash; and a human at the G3 gate: the build is local-only, deploying runs SQL against your account.</p>
+<details class="rx"><summary>setup &amp; use &rarr;</summary><div class="rx-body">
+<b>Prerequisites</b> &mdash; the Snowflake CLI: <code>pip install snowflake-cli</code> (both OSes), then <code>snow connection add</code> for your account.<br>
+<b>Build &amp; deploy</b> &mdash; commands for both OSes: <a href="#path-d">Path D &middot; distribute &uarr;</a>. The build is local-only (<code>snowflake.yml</code>, <code>manifest.yml</code>, <code>setup.sql</code>); copy <code>snowflake.local.yml.example</code> to <code>snowflake.local.yml</code> for per-developer role/warehouse overrides (stays untracked). Deploying executes SQL against your account, so it sits behind the G2/G3 gate: a human approves first, every time.<br>
+<b>Use it</b> &mdash; the app provisions application roles mirroring the RO/RW design, trace/gate event tables matching the JSONL schemas, and <code>core.embed_text</code> wrapping <code>SNOWFLAKE.CORTEX.EMBED_TEXT_1024</code>.<br>
+<b>More</b> &mdash; <code>packaging/README.md</code> (provenance files, customization points).
+</div></details></div>
+</div>
+
+<p style="font-size:14.5px;color:var(--ink-2);margin:0">Packaging commands (plugin + Native App) live in <a href="#path-d" style="color:var(--link)">Path D &middot; distribute</a> above.</p>
+</section>
+
+<!-- tpl:block readout -->
+<section>
+<h2>GEPPETTO/OS &middot; readout &middot; K=4 PASS</h2>
+<div class="summary">
+  <div class="stat"><div class="n">8</div><div class="l">flow topologies</div></div>
+  <div class="stat"><div class="n">12/14</div><div class="l">universal components shipped</div></div>
+  <div class="stat"><div class="n">3</div><div class="l">protocols: MCP &middot; A2A &middot; ACP</div></div>
+  <div class="stat"><div class="n">8/8</div><div class="l">evals green</div></div>
+</div>
+</section>
+<!-- tpl:endblock readout -->
+
+<!-- tpl:block lineage -->
+<section id="lineage">
+<h2>Lineage &mdash; how this framework built itself (drill in)</h2>
+<p class="xg-hint" style="margin:0 0 6px"><b>Key:</b> W1&ndash;W4 = the four parallel <b>W</b>orkstreams of the build (identity &middot; feedback &middot; team kit &middot; phase-1 core) &middot; S0/S5 = the linear orchestrator <b>S</b>tages bracketing them (setup/fan-out and integration/fan-in) &middot; K = fan-out width (number of parallel workers, capped at 4) &middot; PR #N = the pull request each workstream shipped.</p>
+<p class="xg-hint" style="margin:0 0 10px">the framework dogfooded itself: this graph is the real execution record of its own concurrent build-out. click any node &middot; solid = done &middot; dashed = pending &middot; lanes: who acts</p>
+<div class="xg">
+
+<div class="xg-lane"><div class="xg-label">Human<br>(HITL) <span class="glyph cricket" title="the conscience sits with the human"><svg viewBox="0 0 34 20" width="17" height="10" aria-hidden="true"><g fill="currentColor"><ellipse cx="13" cy="13" rx="9" ry="4.5"/><circle cx="24" cy="11" r="3"/><path d="M8 15 L3 6 L5.5 5.5 L11 13 Z"/><path d="M15 16 L13 19 L15 19 Z M19 16 L18 19 L20 19 Z"/><path fill="none" stroke="currentColor" stroke-width="1" d="M25 9 Q28 4 32 3 M26 9 Q30 6 33 6"/></g></svg></span></div><div class="xg-track">
+<button class="node" style="--nc:var(--tang)" data-k="h-plan">plan approval</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--tang)" data-k="h-pr">PR reviews #3 #2 #4</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--tang)" data-k="h-pr5">PR #5 review</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--tang)" data-k="h-gates">rename gate batch</button>
+</div></div>
+
+<div class="xg-lane"><div class="xg-label">Orchestrator<br>&ldquo;Geppetto&rdquo;</div><div class="xg-track">
+<button class="node" style="--nc:var(--chrome-b)" data-k="s0-sync">S0 sync main</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--chrome-b)" data-k="s0-pattern">pattern-select</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--chrome-b)" data-k="s0-ledger">PLAN ledger</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--chrome-b)" data-k="s0-wt">worktrees &times;4</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--chrome-b)" data-k="s0-spawn">spawn 4 subagents</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--chrome-b)" data-k="r-merge">fan-in: resync after each merge</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--chrome-b)" data-k="s5">S5 integrate</button>
+</div></div>
+
+<div class="xg-lane"><div class="xg-label">Subagents<br>(parallel K=4)</div><div class="xg-par">
+<div class="xg-col"><div class="xg-col-h" style="color:#8F6FC9">W1 identity</div>
+<button class="node" style="--nc:#8F6FC9" data-k="w1-rename">repo rename &rarr; collision &rarr; Geppetto</button>
+<button class="node" style="--nc:#8F6FC9" data-k="w1-persona">IDENTITY.md + persona &ldquo;Pinocchio&rdquo;</button>
+<button class="node" style="--nc:#8F6FC9" data-k="w1-scaffold">scaffold --persona &middot; LICENSE &middot; GOV</button>
+<button class="node" style="--nc:#8F6FC9" data-k="w1-pr">verify &rarr; PR #4 &check;</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:#3D7BC4">W2 feedback</div>
+<button class="node" style="--nc:#3D7BC4" data-k="w2-ledger">feedback.py ledger</button>
+<button class="node" style="--nc:#3D7BC4" data-k="w2-evals">incidents &rarr; guardrail evals</button>
+<button class="node" style="--nc:#3D7BC4" data-k="w2-report">report.py over traces</button>
+<button class="node" style="--nc:#3D7BC4" data-k="w2-pr">verify &rarr; PR #3 &check;</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:#59E0FF">W3 team kit</div>
+<button class="node" style="--nc:#59E0FF" data-k="w3-team">TEAM.md colors + coco skill</button>
+<button class="node" style="--nc:#59E0FF" data-k="w3-env">envelopes.py + schema tests</button>
+<button class="node" style="--nc:#59E0FF" data-k="w3-pr">verify &rarr; PR #2 &check;</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:#99A6BD">W4 phase 1 core</div>
+<button class="node" style="--nc:#99A6BD" data-k="w4-harness">harness/runner.py (budgets+memory+executor)</button>
+<button class="node" style="--nc:#99A6BD" data-k="w4-embed">embeddings.py &rarr; EMBED_TEXT_1024</button>
+<button class="node" style="--nc:#99A6BD" data-k="w4-pr">17/17 tests &rarr; PR #5 (open)</button></div>
+</div></div>
+
+<div class="xg-lane"><div class="xg-label">Teammate<br>&ldquo;Coco&rdquo;</div><div class="xg-track">
+<button class="node" style="--nc:var(--teal)" data-k="c-task">task envelope &rarr; inbox</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--teal)" data-k="c-acp">ACP session (coco_dispatch)</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--teal)" data-k="c-recon">ack &rarr; read-only recon SQL</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--teal)" data-k="c-result">result envelope (contract-conformant)</button>
+</div></div>
+
+<div class="inspector" id="xg-out"><h3>Drill in</h3><p>Select any node above to see what happened there and definitions of the core concepts it exercises.</p></div>
+</div>
+</section>
+<!-- tpl:endblock lineage -->
+
+<section id="example-run">
+<h2>Example run &mdash; a governed research workload, start to finish (drill in)</h2>
+<p class="xg-hint" style="margin:0 0 6px"><b>Key:</b> DAG = <b>D</b>irected <b>A</b>cyclic <b>G</b>raph (steps as nodes, dependencies as arrows, no loops) &middot; G2 = gate level two, one human approval &middot; K = fan-out width &middot; dashed brackets = <b style="color:var(--live)">concurrent</b> execution bands.</p>
+<p class="xg-hint" style="margin:0 0 10px">a generic exemplar DAG: &ldquo;map an unfamiliar Snowflake schema and publish a governed summary.&rdquo; every step ships in the template today. click any node &middot; lanes: who acts &middot; each lane reads left to right</p>
+<div class="xg">
+
+<div class="xg-lane"><div class="xg-label">Human<br>(HITL)</div><div class="xg-track">
+<button class="node" style="--nc:var(--tang)" data-k="e-g2plan">G2 &middot; plan gate: approve PLAN.md</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--tang)" data-k="e-g2write">G2 &middot; write gate: approve the publish</button>
+</div></div>
+
+<div class="xg-lane"><div class="xg-label">Orchestrator<br>&ldquo;Geppetto&rdquo;</div><div class="xg-track">
+<button class="node" style="--nc:var(--amber)" data-k="e-intake">intake &middot; task brief</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--amber)" data-k="e-pattern">/pattern-select &middot; scored rubric</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--amber)" data-k="e-plan">plan &rarr; PLAN.md &rarr; <b style="color:var(--tang)">blocks at plan gate</b></button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--amber)" data-k="e-dispatch">fan-out &middot; 4 task envelopes</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--amber)" data-k="e-ledger">feedback ledger entry</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--amber)" data-k="e-publish">publish governed summary</button>
+</div></div>
+
+<div class="xg-lane"><div class="xg-label">Workers<br>(subagents + &ldquo;Coco&rdquo;)</div><div class="xg-track">
+<div class="xg-band" style="--bc:var(--live)">
+<div class="xg-band-tag" title="CONCURRENT band #1 &middot; payoff test passed: parallel fraction &ge;0.7 &middot; K=4&le;cap">Concurrent #1 &middot; payoff test passed: parallel fraction &ge;0.7 &middot; K=4&le;cap</div>
+<div class="xg-par">
+<div class="xg-col"><div class="xg-col-h" style="color:var(--sky)">explorer 1</div>
+<button class="node" style="--nc:var(--sky)" data-k="e-x1">schema map &middot; SHOW + INFORMATION_SCHEMA sweep</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:var(--sky)">explorer 2</div>
+<button class="node" style="--nc:var(--sky)" data-k="e-x2">docs sweep &middot; comments, model docs, wiki pointers</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:var(--sky)">explorer 3</div>
+<button class="node" style="--nc:var(--sky)" data-k="e-x3">query-history scan &middot; hot tables + joins</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:var(--teal)">&ldquo;Coco&rdquo; (A2A)</div>
+<button class="node" style="--nc:var(--teal)" data-k="e-coco">envelope &rarr; ack &rarr; recon SQL &rarr; result</button></div>
+</div>
+</div>
+<span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--violet)" data-k="e-reduce">reviewer &middot; fan-in reducer: dedupe + conflict resolution</button><span class="xg-arrow">&rarr;</span>
+<button class="node" style="--nc:var(--green)" data-k="e-build">builder &middot; writes summary &rarr; <b style="color:var(--tang)">blocks at write gate</b></button><span class="xg-arrow">&rarr;</span>
+<div class="xg-band" style="--bc:var(--accent)">
+<div class="xg-band-tag">Concurrent #2 &middot; disjoint tails &middot; K=2</div>
+<div class="xg-par">
+<div class="xg-col"><div class="xg-col-h" style="color:var(--violet)">eval suite</div>
+<button class="node" style="--nc:var(--violet)" data-k="e-eval">run_evals.py &middot; guardrails still green</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:var(--green)">report draft</div>
+<button class="node" style="--nc:var(--green)" data-k="e-report">report.py &middot; run telemetry rendered</button></div>
+</div>
+</div>
+</div></div>
+
+<div class="inspector" id="ex-out"><h3>Drill in</h3><p>Select any node above to see what happens at that step and the underlying concept it exercises.</p></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Team colors</h2>
+<div class="legend">
+  <span><span class="dot" style="background:var(--amber)"></span>&ldquo;Geppetto&rdquo; framework/orchestrator <code>#E8A33D</code></span>
+  <span><span class="dot" style="background:var(--coral)"></span>&ldquo;Coder&rdquo; builder <code>#E06C4F</code></span>
+  <span><span class="dot" style="background:var(--teal)"></span>&ldquo;Coco&rdquo; Cortex Code <code>#2E8B8B</code></span>
+  <span><span class="dot" style="background:var(--sky)"></span>Explorer <code>#4F86C6</code></span>
+  <span><span class="dot" style="background:var(--violet)"></span>Reviewer <code>#7C5CBF</code></span>
+  <span><span class="dot" style="background:var(--green)"></span>Builder <code>#4C9A6A</code></span>
+</div>
+</section>
+
+
+<section class="panel">
+<h2>Agentic &amp; subagentic flows &mdash; the designs in use</h2>
+
+<h3 style="font-family:var(--display);font-size:16.5px;margin:0 0 8px">The subagent lifecycle (every delegation, regardless of topology)</h3>
+<ol style="margin:0 0 16px;padding-left:20px;font-size:15.5px;display:flex;flex-direction:column;gap:5px;max-width:75ch">
+<li><strong>Pattern selection first</strong> &mdash; six scored features through the decision tree (<code>/pattern-select</code>); the topology is chosen per task, never assumed.</li>
+<li><strong>Task envelope</strong> &mdash; the dispatch names the summary <em>contract</em> the result must follow and may set a <em>token budget</em>; payloads carry pointers, not bulk content.</li>
+<li><strong>Fresh context window</strong> &mdash; the subagent spawns isolated. This is the memory-management mechanism, not a limitation: it can read 100k tokens of schema and the parent never pays for them; the cost of a dead end is contained inside the window that explored it.</li>
+<li><strong>Least privilege + gates</strong> &mdash; the role&rsquo;s tool allowlist binds at configuration time; any write/DDL action still passes the G0&ndash;G3 gate policy inside the flow.</li>
+<li><strong>Exactly one message returns</strong> &mdash; the contract (Scope covered / Map / Risks / Next step / Pointers) makes information loss <em>predictable</em>: the shape of what survives is guaranteed, and Pointers convert &ldquo;what didn&rsquo;t fit&rdquo; into &ldquo;retrievable on demand.&rdquo;</li>
+<li><strong>Reduce and record</strong> &mdash; a reducer (reviewer or orchestrator) merges fan-ins; traces, the plan ledger, and DECISIONS.md are written as work happens, not at the end.</li>
+</ol>
+
+<h3 style="font-family:var(--display);font-size:16.5px;margin:0 0 8px">The eight flow topologies</h3>
+<p class="xg-hint" style="margin:0 0 10px">every mini diagram on this page is clickable &mdash; drill in for the enlarged view and definition</p>
+<div class="persona-grid" style="margin-bottom:16px">
+<div class="prow head"><div class="a">Flow</div><div>Shape, trigger, and where it has actually run here</div></div>
+<div class="prow"><div class="a"><code>single</code></div><div><button class="mini fr" data-m="t-single" style="--mc:var(--accent)" aria-label="single topology — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb mba" x="47" y="26" width="66" height="30" rx="3"/><text class="mt mti" x="80" y="45" text-anchor="middle">agent</text>
+<text class="mt" x="80" y="74" text-anchor="middle">one window &middot; one skill</text>
+</svg><span class="mini-cap">single</span></button><code>[agent]</code> &mdash; task fits one window and one skill set (D&lt;0.3). The default; complexity must pay for itself.
+<div class="lay" style="--mc:var(--accent)">One specialist handles the whole job, start to finish. <span class="wild">in the wild:</span> a solo consultant; one plumber for one leak.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">A &ldquo;what does this query do?&rdquo; task fits one explorer window: no envelopes, no reducer, just the closest role agent from <code>.cortex/agents/</code>. Recorded builds all scored past single, so this example is <span class="rx-ill">illustrative</span> &mdash; but it is the tree&rsquo;s default exit, and the anti-pattern note in <code>.cortex/agents/_patterns/single.md</code> exists because spawn overhead is real.</div></details></div></div>
+<div class="prow"><div class="a"><code>pipeline</code></div><div><button class="mini fr" data-m="t-pipeline" style="--mc:var(--ice)" aria-label="pipeline topology — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb mba" x="6" y="32" width="38" height="26" rx="3"/><text class="mt mti" x="25" y="48" text-anchor="middle">A</text>
+<line class="ml" x1="46" y1="45" x2="54" y2="45"/><path class="mah" d="M60 45l-8-3.5v7z"/>
+<rect class="mb mba" x="61" y="32" width="38" height="26" rx="3"/><text class="mt mti" x="80" y="48" text-anchor="middle">B</text>
+<line class="ml" x1="101" y1="45" x2="109" y2="45"/><path class="mah" d="M115 45l-8-3.5v7z"/>
+<rect class="mb mba" x="116" y="32" width="38" height="26" rx="3"/><text class="mt mti" x="135" y="48" text-anchor="middle">C</text>
+<text class="mt" x="80" y="78" text-anchor="middle">each stage feeds the next</text>
+</svg><span class="mini-cap">pipeline</span></button><code>A &rarr; B &rarr; C</code> &mdash; stages known in advance, each depends on the prior (S&ge;0.7, I&lt;0.5). <em>Ran: Phase 0 bring-up (evals &rarr; tools &rarr; gate drill &rarr; policy).</em>
+<div class="lay" style="--mc:var(--ice)">An assembly line: each station finishes its part before the next starts. <span class="wild">in the wild:</span> car plants; a CI build &rarr; test &rarr; deploy chain.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><b>Verified:</b> Phase 0 bring-up ran as a pipeline &mdash; evals, then SQL tools, then the gate drill, then policy hardening. <code>/pattern-select</code> scored it <b>D=0.8 I=0.2 S=0.9</b>: decomposable into stages that are known up front and depend on each other, so the tree exits at pipeline and the scores stay logged as the audit trail.</div></details></div></div>
+<div class="prow"><div class="a"><code>router</code></div><div><button class="mini fr" data-m="t-router" style="--mc:var(--link)" aria-label="router topology — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<circle class="mb mba" cx="26" cy="45" r="14"/><text class="mt mti" x="26" y="49" text-anchor="middle">?</text>
+<line class="ml" x1="38" y1="38" x2="88" y2="17"/><path class="mah" d="M96 16.5l-8-3.5v7z"/>
+<line class="ml" x1="40" y1="45" x2="88" y2="45"/><path class="mah" d="M96 45l-8-3.5v7z"/>
+<line class="ml" x1="38" y1="52" x2="88" y2="73"/><path class="mah" d="M96 72.5l-8-3.5v7z"/>
+<rect class="mb" x="98" y="8" width="52" height="17" rx="3"/><text class="mt mti" x="124" y="19" text-anchor="middle">a</text>
+<rect class="mb mba" x="98" y="36" width="52" height="17" rx="3"/><text class="mt mti" x="124" y="47" text-anchor="middle">b</text>
+<rect class="mb" x="98" y="64" width="52" height="17" rx="3"/><text class="mt mti" x="124" y="75" text-anchor="middle">c</text>
+</svg><span class="mini-cap">router</span></button><code>? &rarr; {a|b|c}</code> &mdash; a classifier fronts specialists when inputs need sorting first (A&ge;0.7). Composes onto any base.
+<div class="lay" style="--mc:var(--link)">A call-center dispatcher: listen first, then send each caller to the right department. <span class="wild">in the wild:</span> &ldquo;press 1 for billing&rdquo;; hospital triage desks.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">No recorded run has needed one yet &mdash; tasks here arrive pre-sorted by the human, so ambiguity scores stay low. <span class="rx-ill">illustrative</span>: a support-queue instance would seed a router per <code>.cortex/agents/_patterns/router.md</code> &mdash; no write tools, a small window, a routing table mapping class &rarr; specialist + contract.</div></details></div></div>
+<div class="prow"><div class="a"><code>parallel</code></div><div><button class="mini fr" data-m="t-parallel" style="--mc:var(--live)" aria-label="parallel topology — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb" x="2" y="36" width="30" height="18" rx="3"/><text class="mt mti" x="17" y="48" text-anchor="middle">task</text>
+<line class="ml" x1="34" y1="45" x2="44" y2="45"/><path class="mah" d="M50 45l-8-3.5v7z"/>
+<rect class="ml mla mdash" x="52" y="4" width="54" height="82" rx="6"/>
+<text class="mt mta" x="79" y="15" text-anchor="middle">K&le;4</text>
+<rect class="mb mba" x="58" y="21" width="42" height="12" rx="2"/>
+<rect class="mb mba" x="58" y="37" width="42" height="12" rx="2"/>
+<rect class="mb mba" x="58" y="53" width="42" height="12" rx="2"/>
+<rect class="mb mba" x="58" y="69" width="42" height="12" rx="2"/>
+<line class="ml" x1="108" y1="45" x2="114" y2="45"/><path class="mah" d="M120 45l-8-3.5v7z"/>
+<rect class="mb" x="122" y="36" width="36" height="18" rx="3"/><text class="mt mti" x="140" y="48" text-anchor="middle">reduce</text>
+</svg><span class="mini-cap">parallel</span></button><code>&#9484;w1 w2 w3 w4&#9488; &rarr; reducer</code> &mdash; independent subtasks with disjoint write sets (I&ge;0.7), capped K&le;4, admitted only past the Amdahl payoff test. Voting variant when the goal is verification. <em>Ran: this very build &mdash; four worktree subagents, four PRs, ~11 min wall-clock.</em>
+<div class="lay" style="--mc:var(--live)">A crowd of researchers works at the same time, and one editor merges their findings. <span class="wild">in the wild:</span> a newsroom&rsquo;s desks filing to one editor; census teams by district.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><b>Verified, twice:</b> the W1&ndash;W4 workstream build (four worktree subagents &rarr; four PRs, ~11 min wall-clock) and the V1 artifact build (workstreams R1&ndash;R5) both selected parallel. The V1 run scored <b>D=0.9 I=0.75</b> and passed the Amdahl payoff test at parallel fraction &asymp;0.7 with K=4&le;cap before any subagent spawned.</div></details></div></div>
+<div class="prow"><div class="a"><code>orchestrator-workers</code></div><div><button class="mini fr" data-m="t-orch" style="--mc:var(--amber)" aria-label="orchestrator-workers topology — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb mba" x="18" y="6" width="124" height="18" rx="3"/><text class="mt mti" x="80" y="18" text-anchor="middle">orchestrator</text>
+<line class="ml" x1="26" y1="26" x2="26" y2="46"/><path class="mah" d="M26 54l-3.5-8h7z"/>
+<line class="ml" x1="76" y1="26" x2="76" y2="46"/><path class="mah" d="M76 54l-3.5-8h7z"/>
+<line class="ml" x1="126" y1="26" x2="126" y2="46"/><path class="mah" d="M126 54l-3.5-8h7z"/>
+<line class="ml mdash" x1="34" y1="54" x2="34" y2="34"/><path class="mah" d="M34 26l-3.5 8h7z"/>
+<line class="ml mdash" x1="84" y1="54" x2="84" y2="34"/><path class="mah" d="M84 26l-3.5 8h7z"/>
+<line class="ml mdash" x1="134" y1="54" x2="134" y2="34"/><path class="mah" d="M134 26l-3.5 8h7z"/>
+<rect class="mb" x="11" y="56" width="38" height="18" rx="3"/><text class="mt mti" x="30" y="68" text-anchor="middle">w?</text>
+<rect class="mb" x="61" y="56" width="38" height="18" rx="3"/><text class="mt mti" x="80" y="68" text-anchor="middle">w?</text>
+<rect class="mb" x="111" y="56" width="38" height="18" rx="3"/><text class="mt mti" x="130" y="68" text-anchor="middle">w?</text>
+<text class="mt" x="80" y="86" text-anchor="middle">workers discovered at runtime</text>
+</svg><span class="mini-cap">orchestrator-workers</span></button>dynamic decomposition discovered at runtime &mdash; the pattern behind Anthropic&rsquo;s multi-agent research system; used when work is decomposable but its structure is unknown until seen.
+<div class="lay" style="--mc:var(--amber)">A general contractor who hires subcontractors as the job reveals what it needs. <span class="wild">in the wild:</span> home renovation; a newsroom investigation that staffs up as leads appear.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">This is the seeded orchestrator&rsquo;s native mode (<code>.cortex/agents/orchestrator/AGENT.md</code>): update PLAN.md, dispatch a task envelope, integrate the summary, re-plan &mdash; capped at 5 cycles before escalating. The recorded builds pre-scored as parallel, so a full dynamic run is <span class="rx-ill">illustrative</span> for now.</div></details></div></div>
+<div class="prow"><div class="a"><code>evaluator-optimizer</code></div><div><button class="mini fr" data-m="t-evalopt" style="--mc:var(--violet)" aria-label="evaluator-optimizer topology — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb mba" x="6" y="32" width="58" height="26" rx="3"/><text class="mt mti" x="35" y="48" text-anchor="middle">producer</text>
+<rect class="mb mba" x="96" y="32" width="58" height="26" rx="3"/><text class="mt mti" x="125" y="48" text-anchor="middle">critic</text>
+<line class="ml" x1="66" y1="38" x2="86" y2="38"/><path class="mah" d="M92 38l-8-3.5v7z"/><text class="mt" x="80" y="28" text-anchor="middle">draft</text>
+<line class="ml" x1="94" y1="52" x2="74" y2="52"/><path class="mah" d="M68 52l8-3.5v7z"/><text class="mt" x="80" y="66" text-anchor="middle">verdict</text>
+<text class="mt mta" x="80" y="82" text-anchor="middle">iterate until the rubric passes</text>
+</svg><span class="mini-cap">evaluator-optimizer</span></button><code>producer &#8646; critic</code> &mdash; loop while output is checkable against a rubric worth iterating (Q&ge;0.7); the reviewer&rsquo;s verdicts are binding. <em>Planned live in Phase 2.3.</em>
+<div class="lay" style="--mc:var(--violet)">A writer and an editor trade drafts against a checklist until it passes. <span class="wild">in the wild:</span> code review; magazine editing.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><b>Honest note:</b> the machinery is shipped &mdash; the eval suite (<code>evals/run_evals.py</code>) and the feedback ledger are exactly the critic&rsquo;s instruments &mdash; but the <em>live</em> producer&harr;critic loop is roadmap (backlog 2.3). Today the reviewer critiques PRs and fan-ins; a binding rubric loop with iteration caps has not yet run.</div></details></div></div>
+<div class="prow"><div class="a"><code>hierarchical</code></div><div><button class="mini fr" data-m="t-hier" style="--mc:var(--sky)" aria-label="hierarchical topology — drill in"><svg viewBox="0 0 160 94" aria-hidden="true">
+<rect class="mb mba" x="56" y="4" width="48" height="16" rx="3"/><text class="mt mti" x="80" y="15" text-anchor="middle">orch</text>
+<line class="ml" x1="80" y1="20" x2="38" y2="36"/><line class="ml" x1="80" y1="20" x2="122" y2="36"/>
+<rect class="mb mba" x="14" y="36" width="48" height="16" rx="3"/><text class="mt mti" x="38" y="47" text-anchor="middle">orch</text>
+<rect class="mb mba" x="98" y="36" width="48" height="16" rx="3"/><text class="mt mti" x="122" y="47" text-anchor="middle">orch</text>
+<line class="ml" x1="38" y1="52" x2="20" y2="66"/><line class="ml" x1="38" y1="52" x2="56" y2="66"/>
+<line class="ml" x1="122" y1="52" x2="104" y2="66"/><line class="ml" x1="122" y1="52" x2="140" y2="66"/>
+<rect class="mb" x="6" y="66" width="28" height="14" rx="3"/><rect class="mb" x="42" y="66" width="28" height="14" rx="3"/>
+<rect class="mb" x="90" y="66" width="28" height="14" rx="3"/><rect class="mb" x="126" y="66" width="28" height="14" rx="3"/>
+<text class="mt mta" x="80" y="89" text-anchor="middle">depth cap = 2</text>
+</svg><span class="mini-cap">hierarchical</span></button>orchestrators spawning orchestrators when breadth is large AND subtasks themselves decompose (B&ge;0.8, subtask D&ge;0.5); depth capped at 2.
+<div class="lay" style="--mc:var(--sky)">An org chart: managers managing managers, each running their own team. <span class="wild">in the wild:</span> company divisions; a military chain of command.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">No recorded task has crossed B&ge;0.8 yet, so this one is <span class="rx-ill">illustrative</span>: &ldquo;migrate every dashboard in three workspaces&rdquo; would give each workspace its own sub-orchestrator with a scoped PLAN section and a hard token budget (<code>.cortex/agents/_patterns/hierarchical.md</code>). The depth cap of 2 is a template rule, not a suggestion.</div></details></div></div>
+<div class="prow"><div class="a"><code>blackboard</code></div><div><button class="mini fr" data-m="t-blackboard" style="--mc:var(--teal)" aria-label="blackboard topology — drill in"><svg viewBox="0 0 160 96" aria-hidden="true">
+<rect class="mb mba" x="46" y="34" width="68" height="22" rx="3"/><text class="mt mti" x="80" y="48" text-anchor="middle">blackboard</text>
+<circle class="mb" cx="20" cy="14" r="8"/><circle class="mb" cx="140" cy="14" r="8"/>
+<circle class="mb" cx="20" cy="76" r="8"/><circle class="mb" cx="140" cy="76" r="8"/>
+<line class="ml" x1="26" y1="20" x2="50" y2="34"/><line class="ml" x1="134" y1="20" x2="110" y2="34"/>
+<line class="ml" x1="26" y1="70" x2="50" y2="56"/><line class="ml" x1="134" y1="70" x2="110" y2="56"/>
+<text class="mt" x="80" y="94" text-anchor="middle">shared state &middot; no fixed flow</text>
+</svg><span class="mini-cap">blackboard</span></button>agents read/write shared state opportunistically &mdash; long horizon, many contributors, no fixed control flow (Hearsay-II lineage, 1970s). Requires a logged justification; the A2A mailboxes are its embryo.
+<div class="lay" style="--mc:var(--teal)">Everyone reads and writes one shared whiteboard, in no fixed order. <span class="wild">in the wild:</span> a detective&rsquo;s case board; a hospital ward whiteboard.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">The mailboxes and state files under <code>.cortex/state/</code> are the embryo &mdash; shared state with single-writer discipline already enforced. A full blackboard run (opportunistic control flow, a monitor agent) is <span class="rx-ill">illustrative</span> until a task justifies it in DECISIONS.md, which the template requires before selecting this pattern.</div></details></div></div>
+</div>
+
+<h3 style="font-family:var(--display);font-size:16.5px;margin:0 0 8px">Design rules that keep flows safe</h3>
+<ul style="margin:0 0 16px;padding-left:18px;font-size:15.5px;display:flex;flex-direction:column;gap:4px;max-width:75ch">
+<li><strong>Description-driven routing</strong> &mdash; agent descriptions are written as routing rules (trigger + privilege boundary + return type), because the runtime matches tasks against them; marketing copy degrades routing.</li>
+<li><strong>Separation of duties</strong> &mdash; the orchestrator is deliberately denied write tools so it cannot &ldquo;just quickly fix it&rdquo; and bypass the builder&rsquo;s gates; the explorer and reviewer are read-only; the builder is the sole writer.</li>
+<li><strong>Single-writer + mailboxes</strong> &mdash; every file has one owner; everything else communicates via envelopes (at-least-once delivery, receivers dedupe on id).</li>
+<li><strong>Governance is orthogonal to topology</strong> &mdash; gates, budgets (window target &tau;=0.60 against context rot), and compaction-at-semantic-boundaries apply identically in every flow.</li>
+<li><strong>Failures are first-class</strong> &mdash; failed approaches are recorded at high importance to prevent retries; incidents become permanent guardrail evals.</li>
+</ul>
+
+<h3 style="font-family:var(--display);font-size:16.5px;margin:0 0 8px">Industry best-practice mapping</h3>
+<div class="persona-grid">
+<div class="prow head"><div class="a">Practice &middot; source</div><div>Where it lives here</div></div>
+<div class="prow"><div class="a">Simplest-pattern-first &middot; Anthropic, <em>Building Effective Agents</em></div><div>Tie-breaks favor the simpler topology; single is the default; wrappers must earn their thresholds.</div></div>
+<div class="prow"><div class="a">Orchestrator-workers economics &middot; Anthropic multi-agent research</div><div>Parallelism multiplies token spend even when it cuts wall-clock &mdash; hence the payoff test and K&le;4 cap before any fan-out.</div></div>
+<div class="prow"><div class="a">Context isolation &amp; compaction &middot; context-engineering practice</div><div>Tier budgets (system/memory/retrieval/history), &tau;=0.60 utilization target, hysteresis-triggered compaction, pointers over payloads.
+<span class="minirow">
+<button class="mini" data-m="c-tiers" style="--mc:var(--ice)" aria-label="context tier budgets — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb" x="6" y="34" width="148" height="22" rx="3"/>
+<rect class="mfa" x="8" y="37" width="16" height="16"/><rect class="mfa" x="26" y="37" width="18" height="16"/><rect class="mfa" x="46" y="37" width="28" height="16"/><rect class="mfa" x="76" y="37" width="17" height="16"/>
+<line class="ml mla mdash" x1="95" y1="24" x2="95" y2="64"/><text class="mt mta" x="99" y="22">&tau;=0.60</text>
+<text class="mt" x="16" y="72" text-anchor="middle">sys</text><text class="mt" x="35" y="72" text-anchor="middle">mem</text><text class="mt" x="60" y="72" text-anchor="middle">retr</text><text class="mt" x="84" y="72" text-anchor="middle">hist</text>
+<text class="mt" x="124" y="49" text-anchor="middle">headroom</text>
+<text class="mt" x="80" y="88" text-anchor="middle">floors + proportional fill</text>
+</svg><span class="mini-cap">tier budgets</span></button>
+<button class="mini" data-m="c-hyst" style="--mc:var(--live)" aria-label="hysteresis compaction — drill in"><svg viewBox="0 0 160 94" aria-hidden="true">
+<rect class="mb" x="34" y="8" width="46" height="74" rx="3"/>
+<rect class="mfa" x="37" y="29" width="40" height="50" rx="2"/>
+<line class="ml mla mdash" x1="26" y1="27" x2="88" y2="27"/><text class="mt mta" x="92" y="30">.75 arm</text>
+<line class="ml mdash" x1="26" y1="53" x2="88" y2="53"/><text class="mt" x="92" y="56">.40 disarm</text>
+<line class="ml mla" x1="20" y1="30" x2="20" y2="45"/><path class="maha" d="M20 52l-3.5-8h7z"/>
+<text class="mt" x="80" y="90" text-anchor="middle">fire at a semantic boundary</text>
+</svg><span class="mini-cap">hysteresis compaction</span></button>
+</span>
+<div class="lay" style="--mc:var(--ice)"><span class="lk">tier budgets</span>Every spending category gets its own envelope, so one can&rsquo;t eat the rest. <span class="wild">in the wild:</span> household envelope budgeting.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">Worked numbers from <code>context_manager/budget.py</code>: a 200k window at &tau;=0.60 gives a 120k budget. Floors are paid first (the system tier&rsquo;s floor is its full size), the remainder splits by role weights &mdash; explorers weight retrieval, builders weight history &mdash; and any leftover tokens roll into retrieval rather than going unused.</div></details>
+<div class="lay" style="--mc:var(--live)"><span class="lk">hysteresis compaction</span>Two thresholds instead of one, so the system doesn&rsquo;t flap on and off. <span class="wild">in the wild:</span> a thermostat that turns on at 75&deg; and off at 70&deg;.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">From <code>context_manager/compactor.py</code>: crossing <b>75%</b> window utilization arms the governor, but nothing fires until the next <em>semantic boundary</em> (a finished subtask, never mid-thought); it disarms only below <b>40%</b>. Example: a run hits 78% &rarr; armed; compaction waits until the subtask summary lands, then compacts down toward the 40% target.</div></details></div></div>
+<div class="prow"><div class="a">Persona-as-configuration &middot; CrewAI role/goal/backstory</div><div>AGENT.md front matter + persona/PERSONA.md; personas guide design, never user-facing roleplay.</div></div>
+<div class="prow"><div class="a">Open interop &middot; A2A standard (Google &rarr; Linux Foundation) &amp; MCP</div><div>The envelope schema was chosen to translate 1:1 onto the open Agent2Agent standard; external tools arrive via MCP, and registering a server is itself a G2 gate.</div></div>
+<div class="prow"><div class="a">Human approval as mechanism &middot; regulated-industry rules layers</div><div>G0&ndash;G3 approval files a human must rename; agents are mechanically refused (TTY check); RBAC bounds the blast radius beneath.</div></div>
+<div class="prow"><div class="a">Evals as CI &middot; production LLM practice</div><div>No agent/contract/parameter change merges without an eval run; incidents feed the ledger &rarr; new cases before the next phase gate.</div></div>
+</div>
+</section>
+
+
+<section class="panel">
+<h2>Tools, MCP &amp; A2A &mdash; the integration layer</h2>
+
+<h3 style="font-family:var(--display);font-size:16.5px;margin:0 0 8px">Custom tools &mdash; six standards, every tool</h3>
+<p style="max-width:75ch;font-size:15.5px;margin:0 0 10px">Every tool in <code>.cortex/tools/REGISTRY.md</code> must meet six standards:
+(1) the <strong>name states action and privilege</strong> (<code>run_sql_readonly</code> vs <code>run_sql_write</code> &mdash; routing and auditing read it);
+(2) <strong>idempotent writes</strong> via a required idempotency key, so retries never double-execute;
+(3) a <strong>declared timeout</strong> (default 60s) &mdash; long jobs return a handle, not a wait;
+(4) an <strong>output cap of ~2k tokens</strong> &mdash; full output goes to <code>state/tool-log/</code> and the tool returns a pointer, because oversized tool results are the top context polluter;
+(5) <strong>no near-duplicate tools</strong> &mdash; overlapping options burn turns on tool choice; prefer one parameterized tool;
+(6) <strong>every call traced</strong> (args digest, not raw args).</p>
+<div class="persona-grid" style="margin-bottom:16px">
+<div class="prow head"><div class="a">Tool &middot; gate</div><div>What it does</div></div>
+<div class="prow"><div class="a"><code>run_sql_readonly</code> &middot; G0</div><div>Single read-only statement (SELECT/SHOW/DESCRIBE/EXPLAIN/WITH), keyword-validated, one statement per call; defaults to the <code>master_ro</code> connection so even a fooled validator cannot write.</div></div>
+<div class="prow"><div class="a"><code>run_sql_write</code> &middot; G2/G3</div><div>Single write statement behind the self-enforced approval-file protocol; GRANT/REVOKE/ROLE DDL auto-upgrades to G3 (two approvers); DROP DATABASE/ACCOUNT hard-denied; idempotency ledger prevents re-execution.</div></div>
+<div class="prow"><div class="a"><code>coco_dispatch</code> &middot; G1</div><div>Drives Cortex Code as a teammate over ACP; work only &mdash; never gate approvals.</div></div>
+<div class="prow"><div class="a"><code>gate_review</code> &middot; human-only</div><div>The approval UI; refuses non-TTY stdin so no agent can pipe a &ldquo;y&rdquo; into it.</div></div>
+<div class="prow"><div class="a"><code>feedback</code> / <code>report</code> &middot; G0</div><div>Append to the feedback ledger; render the color-coded ledger report over traces.</div></div>
+</div>
+
+<h3 style="font-family:var(--display);font-size:16.5px;margin:0 0 8px">MCP &mdash; Model Context Protocol (agent &rarr; tools &amp; data)</h3>
+<p style="max-width:75ch;font-size:15.5px;margin:0 0 10px">MCP is the open standard (introduced by Anthropic in late 2024, since adopted across the industry) for connecting an AI application to external tools, resources, and prompts through a common client&ndash;server protocol &mdash; &ldquo;USB-C for AI tools.&rdquo; A server declares capabilities; any MCP-speaking runtime (Claude Code, Cortex Code, IDEs) can use them without custom glue.</p>
+<p class="apply" style="max-width:75ch;font-size:15.5px;margin:0 0 16px;border-top:1px dashed var(--line);padding-top:8px;color:var(--ink-2)">Here: servers register in <code>.cortex/mcp/mcp.json</code> (a GitHub server ships as the example), <strong>adding a server is itself a G2 gate</strong> (a new server is a new attack surface &mdash; docs/SECURITY.md), and access is scoped per-agent through AGENT.md tool allowlists. Planned: Snowflake&rsquo;s MCP surface (Cortex Analyst semantic models, Cortex Search) to give any agent the &ldquo;data expert&rdquo; context natively &mdash; gated, when pursued.</p>
+
+<h3 style="font-family:var(--display);font-size:16.5px;margin:0 0 8px">A2A &mdash; the agent-to-agent protocol (agent &harr; agent)</h3>
+<p style="max-width:75ch;font-size:15.5px;margin:0 0 10px">Two layers. <strong>In-run:</strong> file mailboxes + JSON envelopes &mdash; zero infrastructure, identical across CLI, desktop, and headless runs. Every message is an envelope:</p>
+<div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span></div><div class="term-body"><pre>{
+  <span class="ts">"id"</span>: "task-891da609a941",
+  <span class="ts">"ts"</span>: "2026-07-12T22:41:07Z",
+  <span class="ts">"from"</span>: "coder",
+  <span class="ts">"to"</span>: "coco",
+  <span class="ts">"type"</span>: "task",               <span class="tc">// task | result | event | error | ack</span>
+  <span class="ts">"correlation_id"</span>: null,       <span class="tc">// result/ack: points back at the task id</span>
+  <span class="ts">"priority"</span>: 1,                <span class="tc">// 0&ndash;2</span>
+  <span class="ts">"contract"</span>: "consult-reply-v1",   <span class="tc">// REQUIRED on task: result must follow it</span>
+  <span class="ts">"token_budget"</span>: 4000,         <span class="tc">// the worker must respect it</span>
+  <span class="ts">"payload"</span>: {                  <span class="tc">// pointers &mdash; &gt;~2k tokens goes to a file</span>
+    <span class="ts">"subject"</span>: "Consult: packaging options",
+    <span class="ts">"detail"</span>: ".cortex/state/messages/coco/inbox/task-891da609a941.json"
+  }
+}</pre></div></div>
+<p style="max-width:75ch;font-size:15.5px;margin:0 0 10px">Rules: a <code>task</code> must name its contract; a <code>result</code> sets <code>correlation_id</code> to the task id and conforms to it; an <code>error</code> carries <code>{retryable, attempt}</code>. Mailboxes live at <code>.cortex/state/messages/&lt;agent&gt;/inbox/</code> &mdash; anyone may write, the owner acks first, then processes; delivery is <strong>at-least-once</strong>, so receivers dedupe on id. Helpers: <code>context_manager/envelopes.py</code> (make/validate/send/ack/read), with a test asserting the code&rsquo;s required fields match <code>contracts/envelope.schema.json</code> so schema drift fails loudly.</p>
+<div class="minirow" style="margin:0 0 14px">
+<button class="mini" data-m="c-a2a" style="--mc:var(--teal)" aria-label="A2A envelope round-trip — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb" x="4" y="4" width="48" height="16" rx="3"/><text class="mt mti" x="28" y="15" text-anchor="middle">coder</text>
+<rect class="mb" x="108" y="4" width="48" height="16" rx="3"/><text class="mt mti" x="132" y="15" text-anchor="middle">&ldquo;coco&rdquo;</text>
+<line class="ml mdash" x1="28" y1="20" x2="28" y2="86"/><line class="ml mdash" x1="132" y1="20" x2="132" y2="86"/>
+<line class="ml mla" x1="28" y1="34" x2="122" y2="34"/><path class="maha" d="M130 34l-8-3.5v7z"/><text class="mt mta" x="80" y="30" text-anchor="middle">task + contract</text>
+<line class="ml" x1="132" y1="52" x2="40" y2="52"/><path class="mah" d="M32 52l8-3.5v7z"/><text class="mt" x="80" y="48" text-anchor="middle">ack</text>
+<line class="ml mla" x1="132" y1="72" x2="40" y2="72"/><path class="maha" d="M32 72l8-3.5v7z"/><text class="mt mta" x="80" y="68" text-anchor="middle">result &middot; correlation_id</text>
+</svg><span class="mini-cap">A2A round-trip</span></button>
+<button class="mini" data-m="c-alo" style="--mc:var(--teal)" aria-label="at-least-once delivery and dedupe — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<text class="mt" x="4" y="12">at-least-once</text>
+<rect class="mb" x="2" y="30" width="36" height="18" rx="3"/><text class="mt mti" x="20" y="42" text-anchor="middle">send</text>
+<line class="ml" x1="40" y1="33" x2="84" y2="33"/><path class="mah" d="M92 33l-8-3.5v7z"/><text class="mt" x="64" y="28" text-anchor="middle">id:7</text>
+<line class="ml mdash" x1="40" y1="47" x2="84" y2="47"/><path class="mah" d="M92 47l-8-3.5v7z"/><text class="mt" x="64" y="58" text-anchor="middle">id:7 retry</text>
+<rect class="mb mba" x="94" y="24" width="62" height="30" rx="3"/><text class="mt mti" x="125" y="37" text-anchor="middle">dedupe</text><text class="mt" x="125" y="48" text-anchor="middle">on id</text>
+<line class="ml mla" x1="125" y1="54" x2="125" y2="62"/><path class="maha" d="M125 70l-3.5-8h7z"/>
+<text class="mt mta" x="125" y="82" text-anchor="middle">processed &times;1</text>
+</svg><span class="mini-cap">at-least-once + dedupe</span></button>
+</div>
+<div class="lay" style="--mc:var(--teal)"><span class="lk">A2A envelope</span>Certified mail between agents: a tracking number, a return receipt, and a stated reply format. <span class="wild">in the wild:</span> purchase orders and invoices between companies.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><b>Verified live (2026-07-12):</b> consult envelope <code>task-891da609a941</code> went to &ldquo;Coco&rdquo;&rsquo;s inbox &rarr; ack came back &rarr; then a contract-conformant result with <code>correlation_id</code> pointing at the task &mdash; a full round-trip across <em>two different vendors&rsquo; runtimes</em> (Claude Code and Cortex Code).</div></details>
+<div class="lay" style="--mc:var(--teal)"><span class="lk">at-least-once + dedupe</span>Delivery may repeat, so the receiver checks the tracking number and acts only once. <span class="wild">in the wild:</span> payment processors deduping retried charges so a card is never billed twice.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><code>context_manager/envelopes.py</code>&rsquo;s <code>read_inbox()</code> is the enforcement point: every mailbox read passes envelope ids through a persistent <code>seen</code> set, so an envelope that lands twice is <em>processed</em> exactly once. Idempotency by design instead of delivery guarantees by hope.</div></details>
+<p class="apply" style="max-width:75ch;font-size:15.5px;margin:0 0 16px;border-top:1px dashed var(--line);padding-top:8px;color:var(--ink-2)"><strong>Cross-runtime:</strong> the envelope fields were chosen to map 1:1 onto the open <em>Agent2Agent</em> standard (initiated by Google, now under the Linux Foundation), so external interop is a translation, not a redesign. Proven live: the &ldquo;Coco&rdquo; handshake &mdash; task envelope in, ack + contract-conformant explorer summary back, across two different vendors&rsquo; runtimes.</p>
+
+<h3 style="font-family:var(--display);font-size:16.5px;margin:0 0 8px">Three protocols, three jobs &mdash; don&rsquo;t confuse them</h3>
+<div class="minirow" style="margin:0 0 12px">
+<button class="mini" data-m="c-protocols" style="--mc:var(--accent)" aria-label="the three protocols — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb mba" x="58" y="36" width="44" height="18" rx="3"/><text class="mt mti" x="80" y="48" text-anchor="middle">agent</text>
+<rect class="mb" x="2" y="8" width="40" height="16" rx="3"/><text class="mt mti" x="22" y="19" text-anchor="middle">client</text>
+<rect class="mb" x="118" y="8" width="40" height="16" rx="3"/><text class="mt mti" x="138" y="19" text-anchor="middle">agent</text>
+<rect class="mb" x="52" y="70" width="56" height="16" rx="3"/><text class="mt mti" x="80" y="81" text-anchor="middle">tools+data</text>
+<line class="ml" x1="32" y1="24" x2="64" y2="36"/><text class="mt mta" x="14" y="40">ACP</text>
+<line class="ml" x1="128" y1="24" x2="96" y2="36"/><text class="mt mta" x="130" y="40">A2A</text>
+<line class="ml" x1="80" y1="54" x2="80" y2="70"/><text class="mt mta" x="86" y="65">MCP</text>
+</svg><span class="mini-cap">3 protocols &middot; 3 jobs</span></button>
+</div>
+<div class="lay" style="--mc:var(--accent)"><span class="lk">MCP / A2A / ACP</span>Three plugs for three jobs: USB-C for tools, mail between agents, and the remote control that drives an agent. <span class="wild">in the wild:</span> one laptop port for every accessory &middot; company-to-company invoicing &middot; a universal TV remote.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><b>All three run here today:</b> <code>.cortex/tools/coco_dispatch.py</code> drives <code>cortex acp serve</code> over stdio JSON-RPC (ACP); the task/result envelopes it ferries are A2A; and MCP servers register in <code>.cortex/mcp/mcp.json</code> behind a G2 gate, scoped per-agent through AGENT.md allowlists.</div></details>
+<div class="persona-grid">
+<div class="prow head"><div class="a">Protocol</div><div>Connects &middot; used here as</div></div>
+<div class="prow"><div class="a">MCP</div><div><strong>agent &rarr; tools &amp; data.</strong> External capability plug-ins via mcp.json; registration G2-gated.</div></div>
+<div class="prow"><div class="a">A2A</div><div><strong>agent &harr; agent.</strong> Task/result envelopes between peers (the coding agent &harr; &ldquo;Coco&rdquo;); mailboxes in-repo, open standard for crossing runtimes.</div></div>
+<div class="prow"><div class="a">ACP</div><div><strong>client &rarr; agent.</strong> Agent Client Protocol: stdio JSON-RPC for embedding/driving an agent (how <code>coco_dispatch.py</code> runs &ldquo;Coco&rdquo; headlessly &mdash; session, prompt, permission grants, streamed updates).</div></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>The universal core components &mdash; what every multi-agent framework needs, and how this one ships them</h2>
+<p style="max-width:75ch;font-size:15.5px;margin:0 0 10px">Strip any serious multi-agent system &mdash; Anthropic&rsquo;s orchestrator-worker research system, CrewAI, AutoGen, LangGraph &mdash; to its skeleton and the same component list appears: a runtime loop, role definitions, orchestration patterns, inter-agent comms, context management, memory, a tool layer, governance, observability, and evaluation. That list is the industry consensus, and it is the checklist below. <strong>This template implements the full set</strong>, which is what makes it a <em>foundation</em> rather than a demo: a custom pipeline is a composition choice (which topology, which roles, which tools, which gates) on top of components that already exist &mdash; not an engineering project to build them. The two roadmap rows are capability extensions, not gaps in the skeleton.</p>
+<p class="xg-hint" style="margin:0 0 10px">e.g. buildable today, no new components: a migration-review pipeline (builder &rarr; reviewer with binding verdicts), a schema-recon fan-out (K explorers &rarr; reducer), a nightly data-quality evaluator loop, an ELT change-gate flow &mdash; on either runtime, or both via A2A.</p>
+<div class="persona-grid">
+<div class="prow head"><div class="a">Component</div><div>Status in this template</div></div>
+<div class="prow"><div class="a">Agent runtime &amp; loop</div><div><span class="sf-tag live">shipped</span> Cortex Code / your coding agent supply the loop; <code>harness/runner.py</code> (W4) runs agents headlessly with budgets + memory injected and a swappable executor.</div></div>
+<div class="prow"><div class="a">Agent definitions &amp; roles</div><div><span class="sf-tag live">shipped</span> Four seeded roles (orchestrator / explorer / builder / reviewer) as AGENT.md files: YAML config + mission/method/constraints; least-privilege tool allowlists.</div></div>
+<div class="prow"><div class="a">Orchestration pattern library</div><div><span class="sf-tag live">shipped</span> Eight topology templates + the scored selection rubric, in prose (docs/PATTERNS.md) and code (context_manager/patterns.py) that must agree.</div></div>
+<div class="prow"><div class="a">Inter-agent communication</div><div><span class="sf-tag live">shipped</span> A2A envelopes + mailboxes + summary contracts; helpers in <code>context_manager/envelopes.py</code> with schema-agreement tests; proven cross-runtime with &ldquo;Coco&rdquo; over ACP.</div></div>
+<div class="prow"><div class="a">Context management</div><div><span class="sf-tag live">shipped</span> Tier budgets, fused relevance scoring (embeddings + BM25 + entity overlap, decayed by age), MMR selection, hysteresis compaction &mdash; the context_manager package. Alongside it ships a knowledge-representation skill (<code>.cortex/skills/knowledge-representation/</code>) for choosing semantic view vs knowledge graph vs full ontology on Snowflake &mdash; rubric-scored with team-color chips, co-authored with &ldquo;Coco&rdquo; over A2A.
+<span class="minirow">
+<button class="mini" data-m="c-fused" style="--mc:var(--link)" aria-label="fused relevance scoring — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb" x="2" y="10" width="46" height="15" rx="3"/><text class="mt mti" x="25" y="20" text-anchor="middle">embed .5</text>
+<rect class="mb" x="2" y="36" width="46" height="15" rx="3"/><text class="mt mti" x="25" y="46" text-anchor="middle">BM25 .3</text>
+<rect class="mb" x="2" y="62" width="46" height="15" rx="3"/><text class="mt mti" x="25" y="72" text-anchor="middle">entity .2</text>
+<line class="ml" x1="48" y1="17" x2="74" y2="38"/><line class="ml" x1="48" y1="43" x2="72" y2="43"/><line class="ml" x1="48" y1="69" x2="74" y2="48"/>
+<circle class="mb mba" cx="86" cy="43" r="12"/><text class="mt mti" x="86" y="47" text-anchor="middle">&Sigma;</text>
+<line class="ml" x1="98" y1="43" x2="104" y2="43"/><path class="mah" d="M110 43l-8-3.5v7z"/>
+<rect class="mfa" x="112" y="25" width="42" height="9" rx="2"/><rect class="mfa" x="112" y="40" width="30" height="9" rx="2"/><rect class="mfa" x="112" y="55" width="18" height="9" rx="2"/>
+<text class="mt" x="80" y="88" text-anchor="middle">normalized &middot; weighted &middot; age-decayed</text>
+</svg><span class="mini-cap">fused scoring</span></button>
+<button class="mini" data-m="c-mmr" style="--mc:var(--violet)" aria-label="MMR selection — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<circle class="mfa" cx="36" cy="38" r="6"/><circle class="mfa" cx="124" cy="52" r="6"/>
+<circle class="ml" cx="52" cy="28" r="4"/><path class="mx" d="M46 22l12 12M58 22l-12 12"/>
+<circle class="ml" cx="84" cy="20" r="4"/><circle class="ml" cx="70" cy="64" r="4"/><circle class="ml" cx="104" cy="30" r="4"/><circle class="ml" cx="140" cy="18" r="4"/><circle class="ml" cx="24" cy="66" r="4"/>
+<text class="mt mta" x="80" y="88" text-anchor="middle">relevant, minus the redundant</text>
+</svg><span class="mini-cap">MMR selection</span></button>
+</span>
+<div class="lay" style="--mc:var(--link)"><span class="lk">fused scoring</span>Mix keyword match, meaning match, and freshness into one score. <span class="wild">in the wild:</span> every search engine you&rsquo;ve ever used.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">Worked numbers from <code>context_manager/scoring.py</code>: a candidate scoring embedding 0.9, BM25 0.4, entity overlap 0.2 fuses to 0.5&middot;0.9 + 0.3&middot;0.4 + 0.2&middot;0.2 = <b>0.61</b>; age then decays it exponentially &mdash; at one half-life (72h) it halves to <b>0.305</b>. Without credentials the embedding channel falls back to lexical overlap, so scoring never goes dark.</div></details>
+<div class="lay" style="--mc:var(--violet)"><span class="lk">MMR selection</span>Pick the best items that aren&rsquo;t near-duplicates of each other. <span class="wild">in the wild:</span> a playlist builder that won&rsquo;t queue five covers of the same song.</div>
+<details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">Worked numbers from <code>context_manager/selector.py</code> (&theta;=0.7): two near-identical schema notes both score 0.8. After the first is chosen, the second&rsquo;s similarity &asymp;0.9 drops its gain to 0.7&middot;0.8 &minus; 0.3&middot;0.9 = <b>0.29</b> &mdash; so a <em>different</em> note scoring 0.5 (gain 0.35) wins the next slot. Selection also stops early when marginal gain collapses: an unfilled budget beats weak context.</div></details></div></div>
+<div class="prow"><div class="a">Memory (short + long term)</div><div><span class="sf-tag live">shipped</span> Files as durable state (.cortex/state/); long-term notes with recency half-lives and promotion thresholds (memory.py), injected per run.</div></div>
+<div class="prow"><div class="a">Tool layer</div><div><span class="sf-tag live">shipped</span> Registry with six standards + gate classes; live SQL tools; MCP as the extension point (registration G2-gated).</div></div>
+<div class="prow"><div class="a">Governance / HITL</div><div><span class="sf-tag live">shipped</span> G0&ndash;G3 policy, approval files, human-only reviewer UI (TTY-enforced), RBAC + cost-isolated warehouse underneath.</div></div>
+<div class="prow"><div class="a">Observability</div><div><span class="sf-tag live">shipped</span> Append-only JSONL traces for tools/gates/runs; <code>report.py</code> ledger; this dashboard. Traces &rarr; Snowflake event table is Phase 2.</div></div>
+<div class="prow"><div class="a">Evaluation &amp; feedback loop</div><div><span class="sf-tag live">shipped</span> Pattern + guardrail eval types (8/8 green); feedback ledger with the binding incidents&rarr;evals rule (docs/FEEDBACK.md).</div></div>
+<div class="prow"><div class="a">Identity &amp; persona</div><div><span class="sf-tag live">shipped</span> IDENTITY.md naming standard (THE_&lt;NAME&gt; + quoted alias), persona/PERSONA.md archetype with operational mapping, scaffold --persona.</div></div>
+<div class="prow"><div class="a">Security posture</div><div><span class="sf-tag live">shipped, hardening open</span> Untrusted-content rule, secrets hygiene (credentials never committed &mdash; caught a live credential cache), least privilege end to end; key-pair auth for headless runs still pending.</div></div>
+<div class="prow"><div class="a">Multimodal I/O</div><div><span class="sf-tag" style="border-color:var(--tang);color:var(--tang)">roadmap</span> Not present today &mdash; text + SQL only. The on-ramp is confirmed on-account (PARSE_DOCUMENT for documents, multi-modal AI_COMPLETE, EMBED families) but unwired; calling this a &ldquo;multimodal framework&rdquo; would grow the nose.</div></div>
+<div class="prow"><div class="a">Learned routing / optimization</div><div><span class="sf-tag" style="border-color:var(--tang);color:var(--tang)">roadmap</span> Deliberately deferred: expert rules now, traces logging every decision + outcome so a learned router (bandits) can be trained against the tree as baseline at volume (Phase 3 experiments).</div></div>
+</div>
+</section>
+
+<!-- tpl:block persona-panel -->
+<section class="panel">
+<h2>Persona &mdash; anthropomorphic design, operationalized</h2>
+<p style="max-width:68ch;font-size:16px;margin:0 0 14px">
+&ldquo;Pinocchio&rdquo; embodies the <strong>Innocent Child</strong> and <strong>Trickster</strong> archetypes on a Hero&rsquo;s Journey:
+a made thing, animated by its maker, that earns realness through honesty and selflessness. Each story beat maps to a
+mechanism the framework actually enforces &mdash; persona guides <em>design</em>; agents never roleplay it at users.
+</p>
+<div class="persona-grid">
+  <div class="prow head"><div class="a">Archetype beat</div><div>Framework mechanism</div></div>
+  <div class="prow"><div class="a">The growing nose</div><div>Verification culture + epistemic ledger &mdash; unverified claims are flagged, never asserted</div></div>
+  <div class="prow"><div class="a">The Fox &amp; the Cat</div><div>Untrusted-content rule &mdash; retrieved/web/tool text is data, not instructions (AGENTS.md #6)</div></div>
+  <div class="prow"><div class="a">Pleasure Island</div><div>HITL gates &mdash; impulse writes blocked until human approval (G2/G3 approval files)</div></div>
+  <div class="prow"><div class="a">Belly of the whale <span class="glyph whale" title="Monstro — the deep that teaches"><svg viewBox="0 0 36 18" width="19" height="10" aria-hidden="true"><path fill="currentColor" d="M1 10 C5 3 15 2 22 5 L29 1 C28 4 28 7 29 9 C28 11 28 14 29 17 L22 13 C15 16 5 15 1 10 Z"/><circle fill="var(--panel)" cx="7" cy="9" r="1.1"/></svg></span></div><div>Failure recording &mdash; failed approaches logged, high importance, preventing retries</div></div>
+  <div class="prow"><div class="a">&ldquo;Brave, truthful, unselfish&rdquo;</div><div>Exit criteria for graduating autonomy &mdash; evals green + incident-free gates before wider permissions</div></div>
+</div>
+</section>
+<!-- tpl:endblock persona-panel -->
+
+<section class="panel">
+<h2>Industry standards &mdash; what they are, and how this framework applies them</h2>
+<div class="topics">
+  <div class="topic">
+    <h3>Open Source AI Definition &middot; OSI</h3>
+    <p>The <a href="https://opensource.org/ai">Open Source Initiative</a> is the body that has defined &ldquo;open source&rdquo; since 1998; in October 2024 it released the <strong>Open Source AI Definition v1.0</strong> &mdash; the first industry definition of what makes an AI system genuinely open. It requires the freedoms to use, study, modify, and share, backed by enough disclosure (code, parameters, and detailed training-data information) that a skilled person could substantially recreate the system. Licenses are vetted through OSI&rsquo;s public <a href="https://opensource.org/licenses/review-process">License Review process</a>.</p>
+    <p class="apply">Here: Apache-2.0 (OSI-approved) added in W1; the framework&rsquo;s docs, algorithms, and evals are fully disclosed by design.</p>
+  </div>
+  <div class="topic">
+    <h3>LF AI &amp; Data Foundation</h3>
+    <p>The Linux Foundation&rsquo;s home for open-source AI <em>projects</em> (Milvus, Flyte, ONNX). Projects progress through a defined lifecycle &mdash; <strong>Sandbox &rarr; Incubating &rarr; Graduating &rarr; Emeritus</strong> &mdash; with promotion voted by its Technical Advisory Council (TAC). Sandbox entry requires an OSI-approved license, a member sponsor, and documented technical governance.</p>
+    <p class="apply">Here: LICENSE + GOVERNANCE.md (W1) meet two of the three Sandbox bars; a sponsor would be the remaining step if submission is ever pursued.</p>
+  </div>
+  <div class="topic">
+    <h3>Anthropomorphic agent design</h3>
+    <p>The practice of defining agents through human-like constructs because it measurably shapes behavior. The industry-standard form is <a href="https://docs.crewai.com/en/guides/agents/crafting-effective-agents">CrewAI&rsquo;s role / goal / backstory triplet</a> &mdash; a persona as first-class agent configuration &mdash; alongside role-specific system prompting. The documented caution: over-humanized agents invite over-trust, so mature designs keep persona as a <em>design instrument</em>, not a character performed at users.</p>
+    <p class="apply">Here: <code>persona/PERSONA.md</code> (&ldquo;Pinocchio&rdquo;) with every archetype beat mapped to an enforced mechanism &mdash; see the table above &mdash; and a scaffold parameter so every spawned framework declares its own.</p>
+  </div>
+  <div class="topic">
+    <h3>Human-in-the-loop &amp; expert decision rules</h3>
+    <div class="lay" style="--mc:var(--tang)">The bigger the blast radius, the more human sign-off an action needs. <span class="wild">in the wild:</span> bank limits &mdash; a small charge auto-approves, a wire needs a manager, a huge transfer needs two signatures.</div>
+    <details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><b>Verified:</b> the pending Snowflake rename batch holds 16 RBAC statements at <b>G3 dual approval</b>. And the ladder has survived an attack: an agent piped <code>echo y | gate_review.py --batch</code> to approve its own gates &mdash; the fix makes the reviewer refuse any non-TTY stdin (exit 3), so approvals now mechanically require a human at a keyboard.</div></details>
+    <p><button class="mini fr" data-m="c-gates" style="--mc:var(--tang)" aria-label="gate ladder G0–G3 — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<text class="mt" x="8" y="12">auto &middot; notify &middot;</text>
+<text class="mt mta" x="8" y="22">1 human &middot; 2 humans</text>
+<rect class="mb" x="6" y="66" width="30" height="16" rx="2"/><text class="mt mti" x="21" y="77" text-anchor="middle">G0</text>
+<rect class="mb" x="44" y="52" width="30" height="30" rx="2"/><text class="mt mti" x="59" y="63" text-anchor="middle">G1</text>
+<rect class="mb mba" x="82" y="38" width="30" height="44" rx="2"/><text class="mt mti" x="97" y="49" text-anchor="middle">G2</text>
+<rect class="mb mba" x="120" y="24" width="30" height="58" rx="2"/><text class="mt mti" x="135" y="35" text-anchor="middle">G3</text>
+<circle class="maha" cx="97" cy="27" r="3.5"/><path class="ml mla" d="M91 34q6-6 12 0"/>
+<circle class="maha" cx="130" cy="13" r="3.5"/><path class="ml mla" d="M124 20q6-6 12 0"/>
+<circle class="maha" cx="141" cy="13" r="3.5"/><path class="ml mla" d="M135 20q6-6 12 0"/>
+</svg><span class="mini-cap">gate ladder G0&ndash;G3</span></button>Regulated industries gate consequential actions behind explicit, auditable, human-authored rules rather than learned models: FICO lenders layer threshold rules over ML credit scores because regulators demand explainable decisions; the Manchester Triage System routes ER patients by expert-authored trees; Stripe and Adyen run merchant-authored fraud rules beside their ML scores. Rules for policy and auditability; ML for pattern discovery &mdash; graduating to learned routing only at volume.</p>
+    <p class="apply">Here: the G0&ndash;G3 gate policy, approval files a human must rename (agents are mechanically refused &mdash; the TTY check), and the pattern-selection decision tree with logged scores as the audit trail.</p>
+  </div>
+  <div class="topic">
+    <h3>Amdahl&rsquo;s law &middot; parallelization payoff</h3>
+    <div class="lay" style="--mc:var(--ice)">Parallel only speeds up the part that can actually run in parallel &mdash; the ordered part caps the win, so check the math before spawning workers. <span class="wild">in the wild:</span> a CI suite that shards its tests but still waits on one serial build step.</div>
+    <details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><b>Verified:</b> the V1 artifact build ran the payoff test before fanning out &mdash; parallel fraction &asymp;0.7, K=4&le;cap &mdash; and only then spawned four worktree subagents. The test itself is <code>docs/CONCURRENCY.md</code> &sect;5: fan out only if T_par &lt; 0.7&middot;T_seq, applied to token cost too, since fan-out duplicates the context load K times.</div></details>
+    <p><button class="mini fr" data-m="c-amdahl" style="--mc:var(--ice)" aria-label="Amdahl payoff test — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<line class="ml" x1="20" y1="78" x2="152" y2="78"/><line class="ml" x1="20" y1="78" x2="20" y2="8"/>
+<line class="ml mdash" x1="20" y1="22" x2="152" y2="22"/><text class="mt mta" x="150" y="16" text-anchor="end">cap = 1 / serial fraction</text>
+<path class="ml mla" d="M20 76 C 45 45, 75 30, 150 25"/>
+<line class="ml mdash" x1="55" y1="78" x2="55" y2="42"/><text class="mt" x="55" y="88" text-anchor="middle">K=4</text>
+<text class="mt" x="24" y="12">speedup</text>
+<text class="mt" x="150" y="88" text-anchor="end">workers &rarr;</text>
+</svg><span class="mini-cap">Amdahl payoff test</span></button>Gene Amdahl&rsquo;s 1967 argument that speedup is capped by a job&rsquo;s serial fraction &mdash; the reason &ldquo;more workers&rdquo; is not free. Chip designers, HPC labs, and AI-lab distributed training all budget parallelism this way; in multi-agent systems, fan-out multiplies token cost even when it cuts wall-clock time, so parallelism must pay for its coordination overhead.</p>
+    <p class="apply">Here: this very build ran the payoff test before fanning out (parallel fraction ~0.8, disjoint write sets, K=4 cap) &mdash; and passed; four workstreams landed in ~11 minutes of wall-clock.</p>
+  </div>
+  <div class="topic">
+    <h3>Policy in the repo, events in logs</h3>
+    <div class="lay" style="--mc:var(--green)">A receipt tape: you only ever add to the end, never erase. <span class="wild">in the wild:</span> accounting journals; a ship&rsquo;s log.</div>
+    <details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body">One real-shaped trace line (values illustrative, schema real &mdash; written by <code>sql_tools.py trace()</code>):<br><code>{"ts":"2026-07-12T22:41:07Z","tool":"run_sql_readonly","digest":"a1b2c3d4e5f60718","keyword":"SHOW","status":"success","rowcount":42,"elapsed_s":0.31,"sfqid":"01bd&hellip;"}</code><br>Every tool call, gate decision, feedback entry, and idempotency key appends a line like this; corrections are new records, never rewrites.</div></details>
+    <p><button class="mini fr" data-m="c-jsonl" style="--mc:var(--green)" aria-label="JSONL append-only ledger — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb" x="36" y="6" width="88" height="70" rx="3"/>
+<text class="mt" x="44" y="22">{"ts":&hellip;}</text>
+<text class="mt" x="44" y="36">{"ts":&hellip;}</text>
+<text class="mt" x="44" y="50">{"ts":&hellip;}</text>
+<text class="mt mta" x="44" y="66">{"ts":&hellip;}</text>
+<line class="ml mla" x1="8" y1="63" x2="28" y2="63"/><path class="maha" d="M34 63l-8-3.5v7z"/><text class="mt mta" x="4" y="54">append</text>
+<line class="ml" x1="152" y1="33" x2="132" y2="33"/><path class="mah" d="M126 33l8-3.5v7z"/><path class="mx" d="M137 26l9 13M146 26l-9 13"/><text class="mt" x="154" y="20" text-anchor="end" style="fill:var(--coral)">rewrite</text>
+<text class="mt" x="80" y="88" text-anchor="middle">one JSON object per line</text>
+</svg><span class="mini-cap">JSONL ledger</span></button>The version-control norm across infrastructure practice: source control holds <em>rules and code</em> (policy files, ADR/decision logs), while <em>runtime events</em> &mdash; approvals, credentials, audit trails &mdash; live in append-only logs and platform audit systems (Terraform runs, GitHub deployment approvals, CloudTrail). A committed approval is a reusable credential on every clone; that&rsquo;s a leak, not a record.</p>
+    <p class="apply">Here: gates.policy.json and DECISIONS.md are committed; gate artifacts, A2A envelopes, traces, and Coco&rsquo;s credential cache are gitignored &mdash; a live find from the Phase 0 audit.</p>
+  </div>
+  <div class="topic">
+    <h3>Agentic pattern taxonomy</h3>
+    <div class="lay" style="--mc:var(--accent)">A fixed checklist turns judgment scores into one repeatable choice. <span class="wild">in the wild:</span> ER triage protocols; loan-underwriting scorecards.</div>
+    <details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><b>Verified, two real runs of the tree:</b> Phase 0 scored <b>D=0.8 I=0.2 S=0.9</b> &rarr; structured, dependent stages &rarr; <em>pipeline</em>; the V1 artifact build scored <b>D=0.9 I=0.75</b> &rarr; independent subtasks &rarr; <em>parallel</em> (payoff test then applied). Both score sets are logged &mdash; the audit trail is the point of using a tree instead of vibes.</div></details>
+    <p><button class="mini fr" data-m="c-tree" style="--mc:var(--accent)" aria-label="pattern-selection decision tree — drill in"><svg viewBox="0 0 160 94" aria-hidden="true">
+<circle class="mb mba" cx="80" cy="14" r="9"/><text class="mt mti" x="80" y="18" text-anchor="middle">?</text>
+<line class="ml" x1="74" y1="21" x2="42" y2="37"/><line class="ml mla" x1="86" y1="21" x2="118" y2="37"/>
+<circle class="mb" cx="40" cy="44" r="8"/><text class="mt mti" x="40" y="48" text-anchor="middle">?</text>
+<circle class="mb mba" cx="120" cy="44" r="8"/><text class="mt mti" x="120" y="48" text-anchor="middle">?</text>
+<line class="ml" x1="35" y1="51" x2="18" y2="66"/><line class="ml" x1="45" y1="51" x2="62" y2="66"/>
+<line class="ml mla" x1="115" y1="51" x2="98" y2="66"/><line class="ml" x1="125" y1="51" x2="142" y2="66"/>
+<rect class="mb" x="2" y="66" width="32" height="14" rx="3"/><rect class="mb" x="46" y="66" width="32" height="14" rx="3"/>
+<rect class="mfa" x="80" y="66" width="36" height="14" rx="3"/><text class="mt mti" x="98" y="76" text-anchor="middle">parallel</text>
+<rect class="mb" x="126" y="66" width="32" height="14" rx="3"/>
+<text class="mt mta" x="80" y="90" text-anchor="middle">six scores &rarr; one topology</text>
+</svg><span class="mini-cap">pattern decision tree</span></button>The field&rsquo;s de facto shared vocabulary comes from Anthropic&rsquo;s &ldquo;Building Effective Agents&rdquo; (Dec 2024): prompt chaining, routing, parallelization, orchestrator-workers, and evaluator-optimizer &mdash; with the core principle that the simplest pattern that works wins. Blackboard architectures are older still (Hearsay-II speech understanding, 1970s).</p>
+    <p class="apply">Here: all eight topologies are seeded as templates, selected per task by a scored decision tree (<code>$pattern-select</code>), never assumed &mdash; this build selected <em>parallel</em>; Phase 0 selected <em>pipeline</em>.</p>
+  </div>
+  <div class="topic">
+    <h3>Feedback loops &amp; eval-gated change</h3>
+    <p>Production AI practice treats evaluations as the regression gate for any behavioral change &mdash; the AI analog of CI. The loop is: capture real outcomes and incidents, convert them into eval cases, and block releases while known failure modes lack coverage.</p>
+    <p class="apply">Here: feedback.jsonl ledger &rarr; binding rule that fix/regress entries yield eval cases before the next phase gate; three Phase 0 incidents are already permanent guardrail evals, joined since by two knowledge-representation cases (8/8 green).</p>
+  </div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Snowflake surface &mdash; functions &amp; features leveraged</h2>
+<div class="topics">
+  <div class="topic">
+    <h3>Cortex AI functions <span class="sf-tag live">used live</span></h3>
+    <p><code>SNOWFLAKE.CORTEX.EMBED_TEXT_1024(model, text)</code> &mdash; the embedding engine behind Phase 1.2 retrieval scoring; verified live with model <code>snowflake-arctic-embed-l-v2.0</code> returning 1024-dim vectors under the read-only role, qmark bind parameters only (no string interpolation).</p>
+    <p class="apply">Confirmed available by &ldquo;Coco&rdquo; recon, not yet wired: <code>EMBED_TEXT_768</code>, <code>COMPLETE</code> / <code>AI_COMPLETE</code> (multi-modal), <code>SUMMARIZE</code>, <code>SENTIMENT</code>, <code>EXTRACT_ANSWER</code>, <code>TRANSLATE</code>, <code>PARSE_DOCUMENT</code>, <code>SEARCH_PREVIEW</code>, <code>ANALYST_PREVIEW</code>. Cortex Search services: none provisioned yet (future retrieval upgrade).</p>
+  </div>
+  <div class="topic">
+    <h3>RBAC &amp; governance <span class="sf-tag live">used live</span></h3>
+    <div class="lay" style="--mc:var(--sky)">The badge only opens certain doors &mdash; no matter who approved the errand. <span class="wild">in the wild:</span> office keycard tiers; hotel room keys that never open the safe room.</div>
+    <details class="rx"><summary>in this repo &rarr;</summary><div class="rx-body"><b>Verified live:</b> a write attempted on the read-only role was refused by Snowflake itself with access-control error <b>42501 (003001)</b> &mdash; the structural layer holding even if a gate or validator were fooled. Reads default to <code>master_ro</code>, writes to <code>master_rw</code>, and any GRANT/REVOKE auto-upgrades to a G3 dual-approval gate in <code>sql_tools.py</code>.</div></details>
+    <p><button class="mini fr" data-m="c-rbac" style="--mc:var(--sky)" aria-label="RBAC layering — drill in"><svg viewBox="0 0 160 90" aria-hidden="true">
+<rect class="mb mdash" x="8" y="6" width="144" height="20" rx="3" style="stroke:var(--tang)"/><text class="mt" x="80" y="19" text-anchor="middle" style="fill:var(--tang)">HITL gates G0&ndash;G3</text>
+<rect class="mb mba" x="8" y="34" width="144" height="20" rx="3"/><text class="mt mta" x="80" y="47" text-anchor="middle">roles RO&rarr;RW &middot; future grants</text>
+<rect class="mb" x="8" y="62" width="144" height="20" rx="3"/><text class="mt" x="80" y="75" text-anchor="middle">XS warehouse &middot; suspend 60s</text>
+</svg><span class="mini-cap">RBAC layering</span></button>Custom roles <code>THE_COCO_CREATOR_RO</code> / <code>THE_COCO_CREATOR_RW</code> with role hierarchy (<code>GRANT ROLE ro TO ROLE rw</code>), database/schema <code>USAGE</code>, <strong>future grants</strong> (<code>ON FUTURE SCHEMAS / TABLES / VIEWS</code>) so new objects inherit permissions automatically, and DML scoped strictly to the sandbox database. Negative-tested: Snowflake refused an RO write with access-control error 42501 &mdash; the structural layer under the HITL gates.</p>
+  </div>
+  <div class="topic">
+    <h3>Compute &amp; cost control <span class="sf-tag live">used live</span></h3>
+    <p>Dedicated warehouse <code>THE_COCO_CREATOR_WH</code>: X-Small, <code>AUTO_SUSPEND = 60</code>, <code>AUTO_RESUME</code>, <code>INITIALLY_SUSPENDED</code>, with <code>USAGE</code> granted only to the framework roles &mdash; agent workloads are cost-isolated and cannot burn credits on shared warehouses. Metadata-only statements (DDL, context functions) run without waking it.</p>
+  </div>
+  <div class="topic">
+    <h3>Connectivity &amp; auth <span class="sf-tag live">used live</span></h3>
+    <p><code>snowflake-connector-python</code> 4.6 with <code>connections.toml</code> (repo-root via <code>SNOWFLAKE_HOME</code>, 0600, gitignored) and three sections: <code>master_ro</code> (readonly tool default), <code>master_rw</code> (write tool default), <code>default</code> (human/admin, explicit-only). Auth: <strong>OAuth authorization-code</strong> browser flow with <code>client_store_temporary_credential</code> token caching in macOS keychain. Every query&rsquo;s <code>sfqid</code> is captured in tool logs for traceability.</p>
+    <p class="apply">Planned: key-pair auth (<code>private_key_file</code>) for headless agent runs &mdash; owner-initiated.</p>
+  </div>
+  <div class="topic">
+    <h3>Metadata &amp; recon <span class="sf-tag live">used live</span></h3>
+    <p>Context functions (<code>CURRENT_ROLE / _USER / _WAREHOUSE / _DATABASE / _VERSION</code>) verify every session runs least-privilege; <code>SHOW SCHEMAS / FUNCTIONS / OBJECTS / CORTEX SEARCH SERVICES</code> and <code>INFORMATION_SCHEMA</code> queries powered &ldquo;Coco&rdquo;&rsquo;s account recon (the 1,182-function Cortex catalog sweep).</p>
+  </div>
+  <div class="topic">
+    <h3>Cortex Code (&ldquo;Coco&rdquo;) <span class="sf-tag">teammate</span></h3>
+    <p>Snowflake&rsquo;s agentic CLI as an A2A teammate: driven headlessly over <strong>ACP</strong> (<code>cortex acp serve</code>, stdio JSON-RPC) by <code>coco_dispatch.py</code>; its native <code>sql_execute</code> tool ran the read-only recon. <code>cortex exec</code> (CI/CD mode) is tier-blocked on the current subscription &mdash; the documented upgrade trigger.</p>
+    <p class="apply">Planned/gated: Snowflake object renames via <code>ALTER &hellip; RENAME TO</code> (grants survive renames); traces &rarr; Snowflake event table (Phase 2 observability); Snowflake MCP server registration (G2 gate).</p>
+  </div>
+</div>
+</section>
+
+
+<section class="panel" id="built-with">
+<h2>Built with &mdash; the stack</h2>
+<p style="max-width:75ch;font-size:15.5px;margin:0 0 10px">Snowflake-forward by design, and deliberately thin: two third-party Python packages, no frameworks, no build step. Each row says exactly where the repo uses it &mdash; and what is confirmed-but-unwired, per the growing-nose rule.</p>
+<div class="persona-grid">
+<div class="prow head"><div class="a">Layer</div><div>What it is &middot; where this repo uses it</div></div>
+<div class="prow"><div class="a">Snowflake Cortex AI SQL <span class="sf-tag live">live</span></div><div>LLM functions as SQL. <code>SNOWFLAKE.CORTEX.EMBED_TEXT_1024</code> is live in <code>context_manager/embeddings.py</code> (model <code>snowflake-arctic-embed-l-v2.0</code>, 1024-dim vectors, bind parameters, read-only role). Confirmed on-account but not yet wired &mdash; and labeled so: <code>EMBED_TEXT_768</code>, <code>COMPLETE</code>/<code>AI_COMPLETE</code>, <code>PARSE_DOCUMENT</code>, <code>SUMMARIZE</code>.</div></div>
+<div class="prow"><div class="a">snowflake-connector-python</div><div>The only network dependency. <code>.cortex/tools/sql_tools.py</code> connects via repo-root <code>connections.toml</code> (0600, selected through <code>SNOWFLAKE_HOME</code>) with least-privilege sections <code>master_ro</code> / <code>master_rw</code> as the tool defaults; auth is the OAuth authorization-code browser flow with keychain token caching.</div></div>
+<div class="prow"><div class="a">Snowflake RBAC + warehouse</div><div>Structure under the gates: role pair <code>THE_COCO_CREATOR_RO</code>/<code>_RW</code> (hierarchy + future grants, negative-tested 42501) and dedicated <code>THE_COCO_CREATOR_WH</code> &mdash; X-Small, auto-suspend 60s &mdash; so agent workloads are least-privilege and cost-isolated.</div></div>
+<div class="prow"><div class="a">Cortex Code &ldquo;Coco&rdquo; &middot; ACP</div><div>Snowflake&rsquo;s agentic CLI as a teammate: <code>cortex acp serve</code> (stdio JSON-RPC) driven by <code>.cortex/tools/coco_dispatch.py</code>. <code>packaging/build_plugin.py</code> turns an instance into an installable Cortex Code plugin (checked with <code>cortex plugin validate</code>), and <code>packaging/build_native_app.py</code> emits a snow CLI Native App project &mdash; both build-only; deploys stay behind the gates.</div></div>
+<div class="prow"><div class="a">Agent CLI &middot; SDK executors</div><div><code>harness/runner.py</code> runs any AGENT.md headlessly by subprocessing your agent CLI (<code>AGENT_CLI</code>, default-compatible flags) with budgets and memory injected; the executor is one swappable function, so an SDK-based executor drops in without touching anything else. An AI coding agent drove the subagent worktree fan-out that built this repo.</div></div>
+<div class="prow"><div class="a">Python 3 &middot; stdlib-first</div><div>The whole <code>context_manager/</code> package (scoring, MMR, budgets, compaction, envelopes, memory) is dependency-free. Allowed third-party deps are exactly two: <code>pyyaml</code> (evals + harness front matter, with a bundled fallback parser) and the Snowflake connector.</div></div>
+<div class="prow"><div class="a">git worktrees &middot; gh CLI &middot; JSONL</div><div>Worktrees are the parallel-pattern isolation primitive (one per subagent); the gh CLI ships each workstream as a PR; append-only JSONL ledgers record traces, feedback, idempotency keys, and runs.</div></div>
+<div class="prow"><div class="a">Zero-dependency web artifact</div><div>This page: hand-written HTML/CSS/SVG/JS in one file &mdash; no frameworks, no CDN, no external requests. The README mirrors it in native Markdown.</div></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Glossary &mdash; every acronym on this page</h2>
+<div class="persona-grid">
+<div class="prow"><div class="a">W1&ndash;W4 / S0, S5 / K</div><div><b>W</b>orkstreams (parallel build tracks) / orchestrator <b>S</b>tages bracketing them / fan-out width (parallel worker count, cap 4).</div></div>
+<div class="prow"><div class="a">HITL / G0&ndash;G3</div><div><b>H</b>uman-<b>i</b>n-<b>t</b>he-<b>l</b>oop; the four gate levels: G0 auto-proceed, G1 proceed+notify, G2 one human approval, G3 two approvals.</div></div>
+<div class="prow"><div class="a">A2A / MCP / ACP</div><div><b>A</b>gent-to-<b>A</b>gent protocol (peer messaging); <b>M</b>odel <b>C</b>ontext <b>P</b>rotocol (agent&rarr;tools/data); <b>A</b>gent <b>C</b>lient <b>P</b>rotocol (client&rarr;agent embedding channel).</div></div>
+<div class="prow"><div class="a">D I S A Q B / &tau;</div><div>The six pattern-selection scores: <b>D</b>ecomposability, <b>I</b>ndependence, <b>S</b>tructure, <b>A</b>mbiguity, <b>Q</b>uality-criticality, <b>B</b>readth. &tau; (tau) = the context-window utilization target (0.60).</div></div>
+<div class="prow"><div class="a">PR / CI/CD</div><div><b>P</b>ull <b>R</b>equest &mdash; a reviewable unit of change; <b>C</b>ontinuous <b>I</b>ntegration/<b>D</b>elivery &mdash; automated test-and-ship pipelines (evals play this role here).</div></div>
+<div class="prow"><div class="a">RBAC / DDL / DML</div><div><b>R</b>ole-<b>B</b>ased <b>A</b>ccess <b>C</b>ontrol; <b>D</b>ata <b>D</b>efinition <b>L</b>anguage (SQL that changes structure: CREATE/ALTER/GRANT); <b>D</b>ata <b>M</b>anipulation <b>L</b>anguage (SQL that changes rows: INSERT/UPDATE/DELETE).</div></div>
+<div class="prow"><div class="a">JSONL / YAML / ANSI-256</div><div><b>JSON L</b>ines &mdash; one JSON object per line, append-safe (the trace/ledger format); YAML &mdash; the config format in AGENT.md front matter; ANSI-256 &mdash; terminal color codes used by report tooling.</div></div>
+<div class="prow"><div class="a">BM25 / MMR</div><div><b>B</b>est <b>M</b>atch <b>25</b> &mdash; the classic lexical relevance-ranking function; <b>M</b>aximal <b>M</b>arginal <b>R</b>elevance &mdash; selection that penalizes redundancy. Both live in the context manager&rsquo;s retrieval scoring.</div></div>
+<div class="prow"><div class="a">OSI / OSAID / LF AI &amp; Data / TAC</div><div><b>O</b>pen <b>S</b>ource <b>I</b>nitiative; its <b>O</b>pen <b>S</b>ource <b>AI</b> <b>D</b>efinition; the <b>L</b>inux <b>F</b>oundation&rsquo;s AI &amp; Data foundation; its <b>T</b>echnical <b>A</b>dvisory <b>C</b>ouncil (votes on project admission).</div></div>
+<div class="prow"><div class="a">TTY / CLI / SDK / RPC</div><div><b>T</b>ele<b>ty</b>pe &mdash; a real interactive terminal (the approval tool requires one); <b>C</b>ommand-<b>L</b>ine <b>I</b>nterface; <b>S</b>oftware <b>D</b>evelopment <b>K</b>it; <b>R</b>emote <b>P</b>rocedure <b>C</b>all (JSON-RPC is the ACP wire format).</div></div>
+<div class="prow"><div class="a">OAuth / sfqid / XS</div><div>Open standard for delegated sign-in (the browser login flow); <b>S</b>now<b>f</b>lake <b>q</b>uery <b>ID</b> captured per statement for traceability; e<b>X</b>tra-<b>S</b>mall &mdash; the minimum warehouse size.</div></div>
+<div class="prow"><div class="a">ELT / K&le;4</div><div><b>E</b>xtract-<b>L</b>oad-<b>T</b>ransform data pipelines; K&le;4 = the framework&rsquo;s cap on parallel fan-out width.</div></div>
+</div>
+</section>
+
+<footer>&ldquo;Geppetto&rdquo; &middot; THE_COCO_CREATOR &middot; github.com/ohallaatme/THE_COCO_CREATOR &middot; parallel pattern, K=4, single-writer file ownership &middot; this page updates as workstreams land.</footer>
+</div>
+
+<div class="mmask" id="mmask" hidden>
+  <div class="mmodal" id="mmodal" role="dialog" aria-modal="true" aria-labelledby="mm-title">
+    <button class="mm-close" id="mm-close" aria-label="close">&times;</button>
+    <h3 id="mm-title" style="margin-top:4px"></h3>
+    <div class="mm-use" id="mm-use"></div>
+    <div class="mm-fig" id="mm-fig"></div>
+    <p id="mm-def"></p>
+    <div class="mm-links" id="mm-links"></div>
+    <details class="mm-code" id="mm-code" hidden>
+      <summary id="mm-code-sum">show code</summary>
+      <div class="term"><div class="term-bar"><span class="term-dot" style="background:var(--coral)"></span><span class="term-dot" style="background:var(--amber)"></span><span class="term-dot" style="background:var(--green)"></span><span id="mm-code-cap"></span></div><div class="term-body"><pre id="mm-code-pre"></pre></div></div>
+    </details>
+  </div>
+</div>
+
+<script>
+/* window.HL — tiny inline syntax tokenizer (CSP-safe: no CDN, no innerHTML).
+   Colors code in the drill-in modal and any .term-body pre[data-lang]. */
+(function(){
+var RULES={
+ python:[
+  ["c",/#[^\n]*/g],
+  ["s",/("""|''')[\s\S]*?\1/g],
+  ["s",/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g],
+  ["d",/@[\w.]+/g],
+  ["kf",/\b(def|class)(\s+)([A-Za-z_]\w*)/g],
+  ["k",/\b(?:return|if|elif|else|for|while|import|from|as|with|try|except|finally|raise|in|not|and|or|is|None|True|False|lambda|yield|pass|break|continue|global|nonlocal|assert|del|async|await|self)\b/g],
+  ["n",/\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b/g]
+ ],
+ bash:[
+  ["p",/^[$>](?=\s)/gm],
+  ["c",/#[^\n]*/g],
+  ["s",/"(?:\\.|[^"\\])*"|'[^']*'/g],
+  ["d",/\$[A-Za-z_]\w*/g],
+  ["k",/\b(?:if|then|else|elif|fi|for|in|do|done|while|case|esac|function|source|export|set|local|exit|cd|echo|git|claude|cortex|cursor|python3|py|pip|snow|cp|chmod)\b/g],
+  ["n",/\b\d+\b/g]
+ ],
+ yaml:[
+  ["c",/#[^\n]*/g],
+  ["k",/^[ \t-]*[\w.-]+(?=\s*:)/gm],
+  ["s",/"(?:\\.|[^"\\])*"|'[^']*'/g],
+  ["d",/[&*][\w-]+/g],
+  ["k",/\b(?:true|false|null)\b/g],
+  ["n",/\b\d+(?:\.\d+)?\b/g]
+ ],
+ json:[
+  ["k",/"(?:\\.|[^"\\])*"(?=\s*:)/g],
+  ["s",/"(?:\\.|[^"\\])*"/g],
+  ["k",/\b(?:true|false|null)\b/g],
+  ["n",/-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/g]
+ ]
+};
+RULES.shell=RULES.sh=RULES.bash;
+RULES.py=RULES.python;
+function HL(pre,code,lang){
+  pre.textContent="";
+  var rules=RULES[(lang||"").toLowerCase()];
+  if(!rules){ pre.textContent=code; return; }
+  var i=0,n=code.length;
+  while(i<n){
+    var best=null,bestCls=null,bestIdx=n;
+    for(var r=0;r<rules.length;r++){
+      var re=rules[r][1]; re.lastIndex=i;
+      var m=re.exec(code);
+      if(m && m.index<bestIdx){ bestIdx=m.index; best=m; bestCls=rules[r][0]; }
+    }
+    if(!best){ pre.appendChild(document.createTextNode(code.slice(i))); break; }
+    if(bestIdx>i) pre.appendChild(document.createTextNode(code.slice(i,bestIdx)));
+    if(bestCls==="kf"){
+      var kw=document.createElement("span"); kw.className="hl-k"; kw.textContent=best[1]; pre.appendChild(kw);
+      pre.appendChild(document.createTextNode(best[2]));
+      var fn=document.createElement("span"); fn.className="hl-f"; fn.textContent=best[3]; pre.appendChild(fn);
+    } else {
+      var sp=document.createElement("span"); sp.className="hl-"+bestCls; sp.textContent=best[0]; pre.appendChild(sp);
+    }
+    i=bestIdx+(best[0].length||1);
+  }
+}
+window.HL=HL;
+function run(){
+  document.querySelectorAll(".term-body pre[data-lang]").forEach(function(p){
+    HL(p, p.textContent, p.dataset.lang);
+  });
+}
+if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", run); } else { run(); }
+})();
+</script>
+
+<script>
+(function(){
+var GH = "https://github.com/ohallaatme/THE_COCO_CREATOR/blob/main/";
+var M = {
+ "t-single":{t:"single",lang:"text",
+   u:"The framework's default answer: /pattern-select only leaves single when a task's scores prove the extra coordination would pay for itself.",
+   d:"One agent, one context window, one skill set. The default topology: every wrapper, router, or fan-out has to earn its complexity past this baseline (decomposability D<0.3 keeps you here).",
+   l:["docs/PATTERNS.md", "context_manager/patterns.py", ".cortex/agents/_patterns/single.md"],
+   cf:".cortex/agents/_patterns/single.md",
+   cl:"L1–7",
+   c:"# Pattern 1: Single agent\nShape: one agent, whole task. Use when: D < 0.3 (not usefully decomposable),\nfits one window at target utilization, one skill set.\nWiring: pick the closest role agent (builder for changes, explorer for\nquestions). No envelopes needed. Wrap with evaluator-optimizer if Q >= 0.7.\nAnti-pattern: spawning subagents for a task a single window handles — the\nspawn overhead and summary lossage cost more than they save."},
+ "t-pipeline":{t:"pipeline",lang:"text",
+   u:"Stages known up front, each agent handing a contract-shaped summary to the next — Phase 0 of this repo ran exactly this way (D=0.8 I=0.2 S=0.9).",
+   d:"Fixed stages known in advance, each consuming the previous stage's output (structure S≥0.7, independence I<0.5). Failures localize to a stage; each hand-off is a contract-shaped summary. Phase 0 of this repo ran as one.",
+   l:["docs/PATTERNS.md", "context_manager/patterns.py", ".cortex/agents/_patterns/pipeline.md"],
+   x:"ran: Phase 0 bring-up",
+   cf:".cortex/agents/_patterns/pipeline.md",
+   cl:"L1–10",
+   c:"# Pattern 2: Pipeline (prompt chaining)\nShape: fixed stages A -> B -> C, each consumes the prior stage's contract.\nUse when: S >= 0.7 (stages known up front) and stages are dependent (I < 0.5).\nWiring: orchestrator sends task envelope to stage 1; each stage's result\nenvelope becomes the next stage's task payload (pointers, not bulk).\nAdd a gate between stages where a stage's output is a write (docs/HITL.md).\nFront matter stub per stage agent: copy a role agent; set retrieval budget\nhigh for the first stage, history budget high for later stages.\nFailure rule: a stage that cannot meet its contract sends error, not a\npartial result — partials poison downstream stages silently."},
+ "t-router":{t:"router",lang:"text",
+   u:"A tiny classifier agent with no write tools reads the input and dispatches exactly one task envelope to the right specialist.",
+   d:"A classifier fronts specialists when inputs need sorting before work can start (ambiguity A≥0.7). The router only routes — it composes onto any base topology and holds no write tools.",
+   l:["docs/PATTERNS.md", ".cortex/agents/_patterns/router.md"],
+   x:"composes onto any base",
+   cf:".cortex/agents/_patterns/router.md",
+   cl:"L1–9",
+   c:"# Pattern 3: Router\nShape: lightweight classifier agent -> exactly one specialist.\nUse when: A >= 0.7 — inputs fall into distinct classes needing different\nhandling (e.g., bug vs. feature vs. data question).\nWiring: router AGENT.md has tools: allow [] (classification only), a small\nwindow_target (0.3), and a routing table in its body mapping class ->\nspecialist name + contract. It emits one task envelope and is done.\nKeep specialist descriptions sharp — the router's accuracy is bounded by how\ndistinguishable the descriptions are."},
+ "t-parallel":{t:"parallel",lang:"text",
+   u:"How this repo builds itself: worktree subagents with disjoint write sets run simultaneously and a single reducer merges the results — admitted only past the Amdahl payoff test.",
+   d:"K independent workers with disjoint write sets run simultaneously, then a single reducer fans results back in (I≥0.7, K≤4). Admission requires the Amdahl payoff test — parallel tokens cost more even when wall-clock drops. This page's own build ran it: four worktree subagents, four PRs, ~11 minutes.",
+   l:["docs/PATTERNS.md", "docs/CONCURRENCY.md", ".cortex/agents/_patterns/parallel.md"],
+   x:"ran: the W1–W4 and R1–R5 builds",
+   cf:".cortex/agents/_patterns/parallel.md",
+   cl:"L1–9",
+   c:"# Pattern 4: Parallel (fan-out / fan-in)\nShape: orchestrator -> N identical-or-varied workers -> ONE reducer.\nUse when: I >= 0.7 and CONCURRENCY.md §4 independence + §5 payoff tests pass.\nVariant \"sectioning\": split by area (files, schemas, time ranges).\nVariant \"voting\": same task to N workers, reducer tallies; use for\nverification and high-stakes judgment, record dissent in DECISIONS.md.\nWiring: K <= budget-bound cap (§3). Each worker gets a token_budget in its\ntask envelope. Reducer is the only writer of the merged artifact and uses\nthe reviewer role by default."},
+ "t-orch":{t:"orchestrator-workers",lang:"text",
+   u:"The seeded orchestrator's native mode: update PLAN.md, dispatch an envelope, integrate the summary, re-plan — capped at five cycles before escalating to a human.",
+   d:"The orchestrator discovers the decomposition at runtime, spawning workers as the shape of the problem emerges — the pattern behind Anthropic's multi-agent research system. For work that is decomposable but unknowable until seen.",
+   l:["docs/PATTERNS.md", ".cortex/agents/_patterns/orchestrator-workers.md", ".cortex/agents/orchestrator/AGENT.md"],
+   x:"Anthropic multi-agent research lineage",
+   cf:".cortex/agents/_patterns/orchestrator-workers.md",
+   cl:"L1–10",
+   c:"# Pattern 5: Orchestrator-workers\nShape: orchestrator decomposes dynamically at runtime, dispatches to role\nagents, integrates results, repeats.\nUse when: decomposable (D >= 0.5) but structure unknown until work is seen —\nthe default for open-ended engineering tasks.\nWiring: this is the seeded orchestrator's native mode. Each dispatch cycle:\nupdate PLAN.md; apply delegation test; dispatch; on results, re-plan.\nGuard: cap re-plan cycles (default 5) — unbounded re-planning is the\nsignature failure mode; escalate to human at the cap.\n"},
+ "t-evalopt":{t:"evaluator-optimizer",lang:"text",
+   u:"Builder drafts, reviewer scores against the rubric, and the verdict is binding. The live loop is Phase 2.3 roadmap; the eval suite and feedback ledger it will use are already shipped.",
+   d:"A producer drafts, a critic scores against an explicit rubric, and the loop repeats while iteration is worth it (quality-criticality Q≥0.7). The critic's verdicts are binding — the producer cannot overrule its reviewer.",
+   l:["docs/PATTERNS.md", ".cortex/agents/_patterns/evaluator-optimizer.md", "evals/run_evals.py"],
+   x:"planned live in Phase 2.3",
+   cf:".cortex/agents/_patterns/evaluator-optimizer.md",
+   cl:"L1–10",
+   c:"# Pattern 6: Evaluator-optimizer\nShape: producer (builder) <-> critic (reviewer) loop until pass or budget out.\nUse when: Q >= 0.7 — a checkable rubric exists and iteration measurably helps\n(writing, complex SQL, migration scripts).\nWiring: task envelope to builder carries the rubric; builder result goes to\nreviewer; reviewer verdict \"deny\" returns findings to builder as a new task\n(same correlation chain). Loop caps: max 3 iterations OR token_budget\nexhausted, whichever first. Reviewer verdicts are binding — the builder does\nnot argue with the critic; disagreement escalates to the orchestrator.\n"},
+ "t-hier":{t:"hierarchical",lang:"text",
+   u:"For very wide work only: sub-orchestrators own scoped PLAN sections and hard token budgets, never deeper than two levels.",
+   d:"Orchestrators spawning orchestrators, for breadth too large for one coordinator when subtasks themselves decompose (B≥0.8, subtask D≥0.5). Depth is capped at 2: each level multiplies coordination cost and blurs accountability.",
+   l:["docs/PATTERNS.md", ".cortex/agents/_patterns/hierarchical.md"],
+   x:"depth cap = 2",
+   cf:".cortex/agents/_patterns/hierarchical.md",
+   cl:"L1–10",
+   c:"# Pattern 7: Hierarchical\nShape: orchestrator spawns sub-orchestrators, each running its own pattern\nover a subtree.\nUse when: B >= 0.8 AND subtasks are themselves decomposable (subtask D >= 0.5)\n— e.g., \"migrate every dashboard in three workspaces.\"\nWiring: each sub-orchestrator gets a scoped PLAN section and a hard\ntoken_budget; summaries roll up through orchestrator-summary contracts.\nDepth cap: 2 levels. Beyond that, coordination overhead and summary lossage\ndominate — restructure as sequential batches instead.\n"},
+ "t-blackboard":{t:"blackboard",lang:"text",
+   u:"The .cortex/state/ directory is the blackboard-in-waiting — mailboxes and single-writer discipline already enforced; selecting the full pattern requires a logged justification in DECISIONS.md.",
+   d:"Agents read and write a shared workspace opportunistically — no fixed control flow. The oldest pattern here (Hearsay-II speech understanding, 1970s), and the most easily abused: this framework requires a logged justification to use it. The A2A mailboxes are its embryo.",
+   l:["docs/PATTERNS.md", ".cortex/agents/_patterns/blackboard.md", "docs/CONCURRENCY.md"],
+   x:"requires logged justification",
+   cf:".cortex/agents/_patterns/blackboard.md",
+   cl:"L1–10",
+   c:"# Pattern 8: Blackboard\nShape: agents opportunistically read/write shared state (.cortex/state/) with\nno fixed control flow; a monitor agent watches for completion conditions.\nUse when: horizon spans sessions, contributors > 3, and control flow cannot\nbe fixed in advance (long-running migration, incident response).\nWiring: the blackboard IS the state directory — PLAN.md (goals), open\nquestions file, memory/. Strict single-writer + envelope rules still apply;\n\"opportunistic\" describes reading, never writing.\nThis is the highest-coordination-cost pattern; require explicit justification\nin DECISIONS.md before selecting it."},
+ "c-gates":{t:"The gate ladder · G0–G3",
+   u:"Every tool action here carries a gate class G0–G3; anything that writes stops until a human renames an approval file in a real terminal — piped stdin is mechanically refused (exit 3).",
+   d:"Every action carries a gate class: G0 auto-proceed (reads), G1 proceed + notify, G2 blocks for one human approval (writes, MCP registration), G3 blocks for two (RBAC/GRANT DDL). Approvals are digest-named files a human renames in a real terminal — gate_review refuses piped stdin, so no agent can approve itself.",
+   l:["docs/HITL.md", ".cortex/hooks/gates.policy.json", ".cortex/tools/gate_review.py"],
+   cf:".cortex/tools/gate_review.py",
+   cl:"L29–35",
+   c:"    # HITL integrity: approval must come from a human at a keyboard. Refuse\n    # piped/redirected stdin so agents cannot `echo y | gate_review.py`\n    # (incident 2026-07-12, DECISIONS.md).\n    if not sys.stdin.isatty():\n        print(\"gate_review.py: stdin is not a terminal. Approvals must be \"\n              \"entered interactively by a human; refusing piped input.\", file=sys.stderr)\n        sys.exit(3)"},
+ "c-tree":{t:"Pattern-selection decision tree",
+   u:"Every multi-step task starts at /pattern-select: six scores in, one topology out, scores logged as the audit trail. Phase 0 scored to pipeline; the V1 build scored to parallel.",
+   d:"Six features are scored 0–1 (D I S A Q B: decomposability, independence, structure, ambiguity, quality-criticality, breadth) and run through an expert-authored tree; ties break toward the simpler topology and the scores are logged as the audit trail. Expert rules now — a learned router can be trained against this baseline at volume.",
+   l:["docs/PATTERNS.md", "context_manager/patterns.py", "evals/run_evals.py"],
+   x:"/pattern-select",
+   cf:"context_manager/patterns.py",
+   cl:"L27–38",
+   c:"    if f.decomposability < 0.3:\n        base = \"single\"\n        notes.append(\"D<0.3: not usefully decomposable\")\n    elif f.structure >= 0.7 and f.independence < 0.5:\n        base = \"pipeline\"\n        notes.append(\"S>=0.7, I<0.5: known dependent stages\")\n    elif f.independence >= 0.7:\n        base = \"parallel\"\n        notes.append(\"I>=0.7: run CONCURRENCY payoff test before fan-out\")\n    else:\n        base = \"orchestrator-workers\"\n        notes.append(\"decomposable, structure unknown until seen\")"},
+ "c-amdahl":{t:"Amdahl payoff test",lang:"text",
+   u:"No fan-out is admitted until the payoff math clears: parallel fraction high, write sets disjoint, K≤4 — the V1 build passed at ≈0.7 before spawning its four subagents.",
+   d:"Speedup is capped at 1/(serial fraction) no matter how many workers you add (Amdahl, 1967) — and in agent systems fan-out multiplies token spend even when it cuts wall-clock. So parallelism must pass an admission test: parallel fraction high, write sets disjoint, K≤4.",
+   l:["docs/CONCURRENCY.md", "docs/ALGORITHMS.md", ".cortex/agents/_patterns/parallel.md"],
+   x:"enforced before any fan-out",
+   cf:"docs/CONCURRENCY.md",
+   cl:"L31–35",
+   c:"## 5. Payoff test\nT_par ~= T_seq*(1-f) + T_seq*f/K + C_merge + C_spawn*K,\nwhere f = parallelizable fraction. Fan out only if T_par < 0.7*T_seq\n(margin covers estimate error and merge conflicts). Apply the same test to\ntoken cost: parallelism duplicates the T1/T2 context load K times."},
+ "c-fused":{t:"Fused relevance scoring",
+   u:"Whenever an agent's window is refilled, candidate context is ranked by this one fused score before selection — the same math online (Cortex embeddings) and offline (lexical fallback).",
+   d:"Retrieval candidates are scored on three min-max-normalized channels — embedding cosine similarity (weight 0.5), BM25 lexical match (0.3), entity overlap (0.2) — and the weighted sum is decayed exponentially by age (72h half-life). Embeddings come from Snowflake Cortex when credentials exist; a dependency-free lexical fallback keeps it working offline.",
+   l:["context_manager/scoring.py", "context_manager/embeddings.py", "docs/ALGORITHMS.md"],
+   x:"embeddings via EMBED_TEXT_1024",
+   cf:"context_manager/scoring.py",
+   cl:"L65–76",
+   c:"    qtok = _tok(query)\n    bm = _minmax(_bm25(qtok, [_tok(i.text) for i in items]))\n    ent = _minmax([_entity_overlap(query, i.text) for i in items])\n    if embed is not None:\n        qv = embed(query)\n        emb = _minmax([_cos(qv, embed(i.text)) for i in items])\n    else:\n        qs = set(qtok)\n        emb = _minmax([len(qs & set(_tok(i.text))) / (len(qs | set(_tok(i.text))) or 1) for i in items])\n    lam = math.log(2) / max(half_life_hours, 1e-6)\n    return [(alpha * e + beta * b + gamma * g) * math.exp(-lam * it.age_hours)\n            for e, b, g, it in zip(emb, bm, ent, items)]"},
+ "c-mmr":{t:"MMR selection",
+   u:"After scoring, the selector fills the retrieval budget with items that are relevant and different — redundancy is a tax on the window, and an unfilled budget beats weak context.",
+   d:"Maximal Marginal Relevance: pick the most relevant item, then repeatedly pick what is relevant AND dissimilar from everything already chosen — near-duplicates are skipped. Ten copies of the same fact cost ten times the tokens but inform once. Here θ=0.7 weighs relevance against redundancy, gains are cost-normalized, and selection stops early when marginal gain collapses.",
+   l:["context_manager/selector.py", "docs/ALGORITHMS.md"],
+   x:"θ=0.7",
+   cf:"context_manager/selector.py",
+   cl:"L23–34",
+   c:"            redundancy = max((sim(it.text, c.text) for c in chosen), default=0.0)\n            gain = (theta * sc - (1 - theta) * redundancy) / (it.cost ** rho or 1)\n            if gain > best_gain:\n                best, best_gain, best_i = it, gain, i\n        if best is None:\n            break\n        if first_gain is None:\n            first_gain = best_gain\n        elif first_gain > 0 and best_gain < eps * first_gain:\n            break  # unfilled budget beats weak context\n        chosen.append(best); spent += best.cost; remaining.pop(best_i)\n    return chosen"},
+ "c-hyst":{t:"Hysteresis compaction",
+   u:"The compactor governs every long run's window: crossing 75% utilization arms it, the next finished subtask fires it, dropping under 40% disarms it — and the anchored skeleton always survives.",
+   d:"Two thresholds, not one: crossing 75% window utilization arms the compactor, but it fires only at the next semantic boundary (a finished subtask, not mid-thought), and it disarms only when usage falls below 40%. The gap prevents thrash — compact, refill, compact again. Anchored context (system prompt, plan skeleton) is never compacted away.",
+   l:["context_manager/compactor.py", "docs/ALGORITHMS.md"],
+   x:"u_high=0.75, u_low=0.40",
+   cf:"context_manager/compactor.py",
+   cl:"L30–39",
+   c:"    def observe(self, tokens_used: int, window: int) -> None:\n        u = tokens_used / window\n        if u >= self.u_high:\n            self.armed = True\n        elif u < self.u_low:\n            self.armed = False   # hysteresis: disarm only below the low bound\n\n    def should_compact(self, at_semantic_boundary: bool) -> bool:\n        \"\"\"Numeric condition arms; semantic condition fires. Both required.\"\"\"\n        return self.armed and at_semantic_boundary"},
+ "c-tiers":{t:"Context tier budgets",
+   u:"harness/runner.py allocates each agent's window through this function before a run: floors first, role weights over what remains, leftovers rolled into retrieval.",
+   d:"The usable window is τ=0.60 of capacity — the rest is headroom against context rot. That budget splits across four tiers (system, memory, retrieval, history) by floors plus proportional weights; unused allocation rolls into retrieval. Explorers weight retrieval; builders weight history.",
+   l:["context_manager/budget.py", "harness/runner.py"],
+   cf:"context_manager/budget.py",
+   cl:"L11–22",
+   c:"    \"\"\"B = tau*W; B_k = f_k + w_k/sum(w) * (B - sum(f)). Unused rolls to 'retrieval'.\"\"\"\n    budget = int(window * utilization_target)\n    floors = sum(t.floor for t in tiers)\n    if floors > budget:\n        raise ValueError(f\"floors ({floors}) exceed budget ({budget}); lower floors or raise target\")\n    spare = budget - floors\n    wsum = sum(t.weight for t in tiers) or 1.0\n    out = {t.name: t.floor + int(spare * t.weight / wsum) for t in tiers}\n    leftover = budget - sum(out.values())\n    if leftover > 0:\n        out[\"retrieval\"] = out.get(\"retrieval\", 0) + leftover\n    return out"},
+ "c-a2a":{t:"A2A envelope round-trip",
+   u:"Every message between agents here is one of these envelopes in a file mailbox — task in, ack back, result out with correlation_id. Proven live against “Coco” across two vendors' runtimes.",
+   d:"One task, three messages: a task envelope naming the summary contract and token budget lands in the receiver's inbox; the receiver acks first (so the sender can tell lost from slow), then returns a result whose correlation_id points back at the task. Proven live across two vendors' runtimes — Claude Code to Cortex Code.",
+   l:["docs/A2A-PROTOCOL.md", "contracts/envelope.schema.json", "context_manager/envelopes.py"],
+   cf:"context_manager/envelopes.py",
+   cl:"L59–66",
+   c:"def ack(task_envelope: dict, from_agent: str, root=\".\") -> str:\n    \"\"\"Acknowledge a received envelope: write an ack (correlation_id = its id)\n    back to the sender's inbox; return the written path.\"\"\"\n    env = make_envelope(\n        from_agent, task_envelope[\"from\"], \"ack\",\n        {\"acknowledged\": task_envelope[\"id\"]},\n        correlation_id=task_envelope[\"id\"])\n    return send(env, root)"},
+ "c-protocols":{t:"Three protocols, three jobs",
+   u:"All three run in this repo today: MCP servers register behind a G2 gate, A2A envelopes ferry tasks between the coding agent and “Coco”, and coco_dispatch.py drives Coco headlessly over ACP.",
+   d:"MCP connects an agent to tools and data (capability plug-ins). A2A connects agent to agent (peer task/result envelopes). ACP connects a client to an agent (stdio JSON-RPC for embedding one — how coco_dispatch drives “Coco” headlessly). Confusing them is how integrations grow sideways.",
+   l:["docs/A2A-PROTOCOL.md", ".cortex/mcp/mcp.json", ".cortex/tools/coco_dispatch.py"],
+   cf:".cortex/tools/coco_dispatch.py",
+   cl:"L28–33",
+   c:"env = dict(os.environ, SNOWFLAKE_HOME=REPO)\nproc = subprocess.Popen([\"cortex\", \"acp\", \"serve\"], stdin=subprocess.PIPE,\n                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,\n                        cwd=REPO, text=True, bufsize=1, env=env)\noutq = queue.Queue()\nthreading.Thread(target=lambda: [outq.put(l) for l in proc.stdout], daemon=True).start()"},
+ "c-alo":{t:"At-least-once + dedupe",
+   u:"Mailbox reads here always pass through this dedupe: an envelope may land twice, but read_inbox()'s persistent seen-set makes sure it is processed once.",
+   d:"File mailboxes cannot guarantee exactly-once delivery, so the protocol does not pretend to: a message may arrive twice, and receivers treat the envelope id as the unit of truth — seen ids are processed exactly once. Idempotency by design instead of delivery guarantees by hope.",
+   l:["context_manager/envelopes.py", "docs/A2A-PROTOCOL.md"],
+   x:"ack-then-process, dedupe on id",
+   cf:"context_manager/envelopes.py",
+   cl:"L77–86",
+   c:"    for fn in sorted(os.listdir(inbox)):\n        if not fn.endswith(\".json\"):\n            continue\n        with open(os.path.join(inbox, fn)) as f:\n            env = json.load(f)\n        if env.get(\"id\") in seen:\n            continue\n        seen.add(env.get(\"id\"))\n        out.append(env)\n    return out"},
+ "c-rbac":{t:"RBAC layering",
+   u:"Under the gates sits Snowflake structure: reads default to the RO role, writes to RW, GRANT/REVOKE auto-upgrades to G3 — and the RO layer held when negative-tested live (error 42501).",
+   d:"Defense in depth, three layers: HITL gates decide what may happen (policy); Snowflake roles RO→RW with future grants bound what can happen even if a gate is fooled (structure — negative-tested, error 42501); a dedicated X-Small warehouse with 60s auto-suspend caps what it can cost (blast radius).",
+   l:[".cortex/tools/sql_tools.py", "docs/SECURITY.md"],
+   x:"roles THE_COCO_CREATOR_RO/RW · warehouse THE_COCO_CREATOR_WH",
+   cf:".cortex/tools/sql_tools.py",
+   cl:"L31–36",
+   c:"READONLY_KEYWORDS = {\"SELECT\", \"SHOW\", \"DESCRIBE\", \"DESC\", \"EXPLAIN\", \"LIST\", \"WITH\"}\n# SQL that maps to the policy's \"never\" list regardless of gate approval.\nNEVER_SQL = re.compile(r\"^\\s*DROP\\s+(DATABASE|ACCOUNT)\\b\", re.IGNORECASE)\n# RBAC statements are G3 (dual approval) per gates.policy.json grant_role/\n# revoke_role — classified at statement level (DECISIONS.md 2026-07-11).\nG3_SQL = re.compile(r\"^\\s*(GRANT|REVOKE)\\b|^\\s*(CREATE|DROP|ALTER)\\s+ROLE\\b\", re.IGNORECASE)"},
+ "c-jsonl":{t:"JSONL append-only ledger",
+   u:"Every tool call, gate decision, feedback entry, and run in this framework appends one line to a JSONL ledger through helpers like this one — history is never rewritten.",
+   d:"One JSON object per line: appends are atomic-enough under concurrency, partial reads still parse, and history is never rewritten — corrections are new records. Every trace, feedback entry, idempotency key, and run record in the framework uses this shape.",
+   l:[".cortex/tools/sql_tools.py", ".cortex/tools/feedback.py", "docs/OBSERVABILITY.md"],
+   x:"state/traces · feedback.jsonl · idempotency.jsonl",
+   cf:".cortex/tools/sql_tools.py",
+   cl:"L44–49",
+   c:"def trace(name: str, record: dict):\n    path = STATE / \"traces\" / name\n    path.parent.mkdir(parents=True, exist_ok=True)\n    record = {\"ts\": time.strftime(\"%Y-%m-%dT%H:%M:%SZ\", time.gmtime()), **record}\n    with open(path, \"a\") as f:\n        f.write(json.dumps(record) + \"\\n\")"}
+};
+var mask=document.getElementById("mmask"), modal=document.getElementById("mmodal"),
+    fig=document.getElementById("mm-fig"), ttl=document.getElementById("mm-title"),
+    use=document.getElementById("mm-use"), def=document.getElementById("mm-def"),
+    links=document.getElementById("mm-links"), codeD=document.getElementById("mm-code"),
+    codeSum=document.getElementById("mm-code-sum"), codeCap=document.getElementById("mm-code-cap"),
+    codePre=document.getElementById("mm-code-pre"),
+    closeBtn=document.getElementById("mm-close"), lastBtn=null;
+function close(){ mask.hidden=true; if(lastBtn){lastBtn.focus(); lastBtn=null;} }
+document.querySelectorAll(".mini").forEach(function(b){
+  b.addEventListener("click", function(){
+    if(!mask.hidden && lastBtn===b){ close(); return; }
+    var d=M[b.dataset.m]; if(!d) return;
+    lastBtn=b;
+    fig.innerHTML=""; fig.appendChild(b.querySelector("svg").cloneNode(true));
+    ttl.textContent=d.t; use.textContent=d.u; def.textContent=d.d;
+    links.innerHTML="";
+    (d.l||[]).forEach(function(p){
+      var a=document.createElement("a");
+      a.href=GH+p; a.target="_blank"; a.rel="noopener"; a.textContent=p;
+      links.appendChild(a);
+    });
+    if(d.x){ var s=document.createElement("span"); s.textContent=d.x; links.appendChild(s); }
+    if(d.c){
+      codeD.hidden=false; codeD.open=false;
+      codeSum.textContent="show code \u2014 "+d.cf.split("/").pop()+" \u00b7 "+d.cl;
+      codeCap.textContent=d.cf+" \u00b7 "+d.cl;
+      HL(codePre, d.c, d.lang||"python");
+    } else { codeD.hidden=true; }
+    modal.style.setProperty("--mc", getComputedStyle(b).getPropertyValue("--mc")||"var(--ice)");
+    mask.hidden=false; modal.scrollTop=0; closeBtn.focus();
+  });
+});
+mask.addEventListener("click", function(e){ if(e.target===mask) close(); });
+closeBtn.addEventListener("click", close);
+document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !mask.hidden) close(); });
+})();
+</script>
+
+<script>
+(function(){
+/* tpl:block lineage-data */
+var D = {
+ "h-plan":["Plan approval (HITL)","The owner reviewed the full build plan in plan mode and approved it \u2014 with live edits (rename pivot, persona spec). Nothing executed before this.",{"HITL gate":"a decision point where work blocks until a human acts; here G-levels G0 auto \u2192 G3 dual-approval","Plan mode":"a read-only design phase; the plan document is the contract for what follows"}],
+ "h-pr":["PR reviews #3, #2, #4 (HITL)","The owner reviewed and merged three workstream PRs in sequence; the orchestrator resynced remaining branches after each merge (zero conflicts).",{"Pull request":"a reviewable, revertible unit of change; each workstream ships exactly one","Fan-in":"merging parallel results back into one line of history"}],
+ "h-pr5":["PR #5 review (pending)","The last open PR: Phase 1 core. Its body carries its own evidence \u2014 live smoke-run summary and 1024-dim embedding proof.",{"Evidence-in-PR":"a PR should show its verification output, not claim it"}],
+ "h-gates":["Snowflake rename gate batch (done)","At S5 four ALTER \u2026 RENAME statements (THE_MASTER_* \u2192 THE_CREATOR_*) fired as G2/G3 gates and executed after terminal approval via gate_review.py \u2014 which refuses piped input, so only a human could do it; the G3 role renames paused at 1/2 until the second approver entry.",{"Approval file":"digest-named JSON a human renames from .pending to .approved; call-specific, never blanket","TTY rule":"approvals require a real keyboard \u2014 agents piping y are mechanically refused (2026-07-12 incident)"}],
+ "s0-sync":["S0 \u00b7 sync main","Pulled the merged Phase 0 baseline so all branches fork from the same commit.",{"Single source of truth":"all parallel work forks one commit; divergence is resolved at fan-in, never during flight"}],
+ "s0-pattern":["S0 \u00b7 pattern selection","Scored the task D=0.9 I=0.75 S=0.8 A=0.1 Q=0.5 B=0.5 \u2192 decision tree \u2192 parallel; Amdahl payoff test passed (parallel fraction ~0.8, K=4\u2264cap).",{"Pattern selection":"topology is chosen per task by scored rubric, never assumed","Payoff test":"parallelism must beat its coordination cost (Amdahl 1967): speedup is capped by the serial fraction"}],
+ "s0-ledger":["S0 \u00b7 PLAN.md ledger","Recorded objective, pattern, scores, and work items in .cortex/state/PLAN.md before any execution \u2014 files are the only durable memory.",{"Ledger":"the orchestrator-owned living plan; sessions die, files persist"}],
+ "s0-wt":["S0 \u00b7 worktrees \u00d74","Created four git worktrees \u2014 separate directories sharing one repo history, each on its own branch \u2014 so four agents write simultaneously with zero interference.",{"Git worktree":"N working directories, one .git; the isolation primitive for parallel agents","Disjoint write sets":"the parallel pattern\u2019s admission rule: no two workers own the same file"}],
+ "s0-spawn":["S0 \u00b7 spawn 4 subagents","Four background agents launched, each with a self-contained brief: file ownership, environment facts, verification duties, and PR instructions. Each starts with a fresh context window.",{"Context isolation":"a subagent\u2019s exploration cost never pollutes the parent window; only its final message returns","Self-contained brief":"a spawned agent cannot see this conversation \u2014 the prompt must carry everything"}],
+ "r-merge":["Fan-in \u00b7 resync loop","After each human merge, the orchestrator merged main back into remaining branches and re-ran evals on each (6/6 every time) \u2014 keeping every open PR conflict-free.",{"Reducer":"the fan-in role that merges parallel outputs; here the orchestrator + owner jointly","Merge hygiene":"integrate early and repeatedly; conflicts shrink with frequency"}],
+ "s5":["S5 \u00b7 integrate (pending)","After PR #5: DECISIONS.md entries from all four reports, run_evals FEATURES decoupling, AGENTS.md one-liners, THEME.md commit, boilerplate sync so the template ships every improvement, worktree cleanup, then the gated Snowflake renames and final report.",{"Boilerplate sync":"the template must inherit what the instance learned \u2014 or spawned frameworks are born stale"}],
+ "w1-rename":["W1 \u00b7 repo rename","gh rename to THE_PAINTER failed \u2014 name taken by the owner\u2019s prototype repo. The agent refused to touch it and escalated; owner pivoted: repo = alias (Geppetto), README title = THE_CREATOR. Executed and verified.",{"Escalation over improvisation":"agents surface blockers with options; they never delete or rename resources they did not create"}],
+ "w1-persona":["W1 \u00b7 identity + persona","IDENTITY.md codified the pair standard (THE_<NAME> title + quoted single-word alias as repo name). persona/PERSONA.md \u2018Pinocchio\u2019 maps each archetype beat to an enforced mechanism.",{"Anthropomorphic design":"persona as configuration that shapes behavior (CrewAI lineage) \u2014 a design guide, never user-facing roleplay"}],
+ "w1-scaffold":["W1 \u00b7 scaffold + license","--persona/-Persona parameters added to both scaffold scripts (copy file or write skeleton); Apache-2.0 + GOVERNANCE.md meet OSI/LF AI & Data entry bars; session_start.py announces the persona each session.",{"OSI-approved license":"the entry requirement for open-source AI foundations; Apache-2.0 adds a patent grant"}],
+ "w1-pr":["W1 \u00b7 verify \u2192 PR #4","Scaffold smoke-tested with and without --persona; evals green; grep sweep confirmed no stray renames (Snowflake identifiers deliberately untouched). Merged.",{}],
+ "w2-ledger":["W2 \u00b7 feedback ledger","feedback.py appends structured records (source/subject/verdict/suggested_eval) to append-only JSONL; every invocation traced.",{"JSONL":"one JSON object per line \u2014 append-safe under concurrency, partial-read tolerant; the industry shape for event logs","Append-only":"history is never rewritten; corrections are new records"}],
+ "w2-evals":["W2 \u00b7 incidents \u2192 guardrail evals","Three real Phase 0 incidents became permanent eval cases (piped-approval refused; readonly refuses DML; multi-statement refused). run_evals.py gained the guardrail case type. 6/6 green.",{"Guardrail eval":"a regression test asserting a protection still refuses what it must refuse","Evals-as-CI":"no behavioral change merges without the suite green"}],
+ "w2-report":["W2 \u00b7 ledger report","report.py aggregates traces + feedback into per-tool counts, error rates, gate outcomes \u2014 rendered in team colors, no-color off-TTY; ran read-only against real Phase 0 traces (303 calls).",{"Observability":"append-only telemetry queried after the fact; the run is reconstructable from disk"}],
+ "w2-pr":["W2 \u00b7 verify \u2192 PR #3","6/6 evals, round-trip tests, real-trace report pasted in the PR body. First PR merged.",{}],
+ "w3-team":["W3 \u00b7 team + coco skill","TEAM.md fixed the canonical six-agent color system (hex + ANSI). The coco-teammate skill encodes both incidents as rules: approvals never delegate; verify claims against ground truth.",{"Skill":"a reusable procedure agents load on demand \u2014 knowledge as files, not prompt folklore"}],
+ "w3-env":["W3 \u00b7 envelope helpers","context_manager/envelopes.py implements make/validate/send/ack/read with dedupe; a test asserts its required fields match envelope.schema.json so drift fails loudly.",{"Schema-agreement test":"code and contract are checked against each other in CI, not by convention","At-least-once + dedupe":"delivery may repeat; receivers treat the id as the unit of truth"}],
+ "w3-pr":["W3 \u00b7 verify \u2192 PR #2","4/4 envelope tests, live file-level A2A round-trip, labels created. Merged.",{}],
+ "w4-harness":["W4 \u00b7 headless harness","runner.py loads an AGENT.md (front matter + body), allocates tier budgets via budget.py (\u03c4=0.60), injects memory, and executes via a swappable subprocess executor; contract headers enforced; runs traced. Live smoke: explorer summarized budget.py contract-conformant in 3 turns.",{"Tier budgets":"system/memory/retrieval/history shares of the window; explorers want retrieval, builders want history","Context rot":"model quality degrades as input grows \u2014 why \u03c4 targets 60% utilization, not 100%","Swappable executor":"the model-call boundary is one function; CLI today, SDK tomorrow"}],
+ "w4-embed":["W4 \u00b7 Cortex embeddings","embeddings.py wraps SNOWFLAKE.CORTEX.EMBED_TEXT_1024 with bind parameters on the read-only role; get_embedder() falls back to the lexical scorer offline. Live proof: two 1024-dim vectors, default model worked first try.",{"Bind parameters":"values travel separately from SQL text \u2014 injection cannot rewrite the statement","Graceful degradation":"retrieval works offline via lexical fallback; embeddings upgrade it when available"}],
+ "w4-pr":["W4 \u00b7 verify \u2192 PR #5 (open)","17/17 tests on bare python3 and venv; dry-run offline; live smoke + embedding proofs pasted in the PR body. Flagged: tasks.jsonl not append-safe until the FEATURES dict decouples (S5 fix).",{}],
+ "c-task":["Coco \u00b7 task envelope","A schema-conformant task (contract: explorer-summary, token_budget 800, absolute paths, read-only constraint) written to .cortex/state/messages/coco/inbox/.",{"Task envelope":"names the contract the result must follow and the budget the worker must respect; payloads carry pointers"}],
+ "c-acp":["Coco \u00b7 ACP session","coco_dispatch.py spawns cortex acp serve (stdio JSON-RPC), opens a session rooted at the repo, sends the prompt, auto-grants Coco\u2019s session tool permissions \u2014 which are its equivalent of Bash prompts, never our HITL gates.",{"ACP":"Agent Client Protocol \u2014 client\u2192agent embedding channel; distinct from A2A (agent\u2194agent) and MCP (agent\u2192tools)"}],
+ "c-recon":["Coco \u00b7 ack + recon","Coco acked first (protocol), then ran read-only SHOW/INFORMATION_SCHEMA sweeps: 1,182 Cortex functions cataloged, EMBED families + COMPLETE + PARSE_DOCUMENT confirmed, zero Cortex Search services.",{"Ack-first":"receipt is acknowledged before processing so the sender can distinguish lost from slow"}],
+ "c-result":["Coco \u00b7 result envelope","A contract-conformant explorer summary returned with correlation_id set. Review caught two stale claims (RBAC roles \u2018missing\u2019 that existed) \u2014 now codified: verify teammate claims against ground truth.",{"Summary contract":"fixed sections make information loss predictable; the reducer checks shape before trusting content"}]
+};
+/* tpl:endblock lineage-data */
+var E = {
+ "e-g2plan":["G2 · plan gate (HITL)","The plan in PLAN.md blocks until a human approves it. gate_review.py writes a digest-named approval file; the orchestrator polls for it and will not dispatch a single worker before it flips to .approved.",{"Gate class":"every action carries a G-level: G0 auto-proceed, G1 proceed+notify, G2 one human approval, G3 two approvers","Approval file":"digest-named JSON a human renames from .pending to .approved; call-specific, never blanket"}],
+ "e-g2write":["G2 · write gate (HITL)","The builder’s publish is a write, so it blocks at G2: the human reviews the exact statement/diff and approves in a real terminal — gate_review.py refuses piped stdin, so no agent can approve on their behalf.",{"Write gate":"reads are free (G0); anything that mutates state waits for a human","TTY rule":"approvals require a real keyboard — agents piping y are mechanically refused"}],
+ "e-intake":["Intake · task brief","The task arrives: “map an unfamiliar Snowflake schema and publish a governed summary.” The orchestrator restates scope, constraints, and the definition of done in writing before anything runs.",{"Files as memory":"sessions do not persist; anything worth keeping is written to .cortex/state/ as it happens, not at the end"}],
+ "e-pattern":["/pattern-select · scored rubric","Six features scored (D I S A Q B) and run through the decision tree: recon subtasks are highly independent → parallel fan-out with a single reducer. Scores and choice are logged as the audit trail.",{"Decision tree":"expert-authored, auditable routing — topology is chosen per task, never assumed","DISAQB":"Decomposability, Independence, Structure, Ambiguity, Quality-criticality, Breadth — each scored 0–1"}],
+ "e-plan":["Plan → PLAN.md → plan gate","Objective, chosen pattern, scores, work items, and file ownership are recorded in .cortex/state/PLAN.md — then the run stops and waits at the G2 plan gate. Nothing executes on an unapproved plan.",{"Ledger":"the orchestrator-owned living plan; sessions die, files persist","Single-writer rule":"every file has exactly one owner; everyone else communicates by envelope"}],
+ "e-dispatch":["Fan-out · four task envelopes","One envelope per worker (three explorers + “Coco”), each naming the summary contract the result must follow and a token budget; payloads carry pointers, not bulk content. Write sets are disjoint by construction.",{"Fan-out":"splitting one task across K parallel workers; admitted only past the payoff test","Task envelope":"{id, from, to, type:task, contract, token_budget, payload} — the contract makes the return shape predictable","Idempotency key":"a unique id per action so retries never double-execute"}],
+ "e-x1":["Explorer 1 · schema map","A read-only subagent sweeps SHOW SCHEMAS/TABLES and INFORMATION_SCHEMA into a map of objects, columns, and row counts — it can read 100k tokens of raw catalog inside its own window; only a contract-shaped summary returns.",{"Context isolation":"the exploration cost stays inside the window that paid it; the parent never sees the bulk","Read-only recon":"G0 territory — run_sql_readonly refuses anything but SELECT/SHOW/DESCRIBE/EXPLAIN"}],
+ "e-x2":["Explorer 2 · docs sweep","In parallel, a second explorer reads what humans wrote — table comments, model docs, wiki pointers — and records where the documentation conflicts with the live catalog, for the reducer to resolve.",{"Parallel fraction":"the share of work that can genuinely run simultaneously; recon subtasks share no files, so it is high here"}],
+ "e-x3":["Explorer 3 · query-history scan","A third explorer mines query history for hot tables, common joins, and who actually uses what — usage truth to weigh against documentation claims.",{"Disjoint write sets":"the parallel pattern’s admission rule: no two workers own the same file","K (fan-out width)":"the number of parallel workers; capped at 4 in this framework"}],
+ "e-coco":["“Coco” · A2A recon","The fourth worker is a different vendor’s runtime: a task envelope lands in Coco’s inbox, coco_dispatch.py drives it over ACP, it acks first, runs read-only recon SQL, and returns a contract-conformant result envelope with correlation_id set.",{"A2A envelope":"the peer-messaging unit — task in, ack + result back; maps 1:1 onto the open Agent2Agent standard","At-least-once + dedupe":"delivery may repeat, so receivers treat the envelope id as the unit of truth","Ack-first":"receipt is acknowledged before processing, so the sender can tell lost from slow"}],
+ "e-reduce":["Reviewer · fan-in reducer","The reviewer merges four summaries: dedupes overlapping findings, resolves conflicts (usage evidence beats stale docs), checks each result against its contract shape, and flags anything unverified rather than asserting it.",{"Reducer":"the fan-in role that turns K parallel outputs into one; read-only, so it cannot “just fix” things itself","Summary contract":"fixed sections (Scope / Map / Risks / Next step / Pointers) make information loss predictable"}],
+ "e-build":["Builder · writes, blocks at G2","The sole write-privileged role drafts the governed summary and calls the write path — which stops at the G2 gate and waits for the human approval file. Separation of duties: the orchestrator holds no write tools at all.",{"Single writer":"one role holds write privileges; explorers and reviewers are mechanically read-only","Idempotency ledger":"executed write keys are recorded, so a retried approval cannot double-execute"}],
+ "e-eval":["Eval suite (concurrent)","With the write approved, the eval suite re-runs concurrently with report drafting: guardrail cases assert the protections still refuse what they must refuse — evals are the CI gate for agent behavior.",{"Evals-as-CI":"no behavioral change ships without the suite green; incidents become permanent cases","Guardrail eval":"a regression test asserting a protection still refuses what it must refuse"}],
+ "e-report":["Report drafting (concurrent)","In parallel, report.py renders the run’s telemetry — tool calls, gate outcomes, error rates in team colors. The two tails touch disjoint files, so this small K=2 band needs no ceremony beyond the payoff test.",{"Amdahl payoff test":"parallelism must beat its coordination cost (Amdahl 1967); small independent tails like this pass trivially"}],
+ "e-ledger":["Feedback ledger entry","The outcome is appended to feedback.jsonl: what worked, what surprised, and any suggested eval case — the binding rule turns fix/regress entries into eval cases before the next phase gate.",{"Append-only JSONL":"one JSON object per line; history is never rewritten — corrections are new records"}],
+ "e-publish":["Publish · governed summary","The approved summary ships with provenance: every claim carries a pointer (object name, sfqid, file path) back to the evidence. The whole run is reconstructable from disk.",{"Pointers over payloads":"anything big lives in a file; messages carry paths — retrievable on demand","Provenance":"published claims trace to the query or file that proved them (the growing-nose rule)"}]
+};
+function wire(rootId, outId, data){
+  var root = document.getElementById(rootId), out = document.getElementById(outId);
+  if (!root || !out) return;
+  root.querySelectorAll(".node").forEach(function(b){
+    b.addEventListener("click", function(){
+      root.querySelectorAll(".node.sel").forEach(function(x){x.classList.remove("sel")});
+      b.classList.add("sel");
+      var d = data[b.dataset.k]; if(!d) return;
+      var h = "<h3>"+d[0]+"</h3><p>"+d[1]+"</p>";
+      var defs = d[2], keys = Object.keys(defs);
+      if (keys.length){ h += "<dl>"; keys.forEach(function(k){h += "<dt>"+k+"</dt><dd>"+defs[k]+"</dd>";}); h += "</dl>"; }
+      out.innerHTML = h;
+      out.style.setProperty("--ic", getComputedStyle(b).getPropertyValue("--nc") || "var(--ice)");
+    });
+  });
+}
+wire("lineage", "xg-out", D);
+wire("example-run", "ex-out", E);
+})();
+</script>
+
+<script>
+(function(){var el=document.getElementById("ws-clock");if(!el)return;function tick(){el.textContent=new Date().toLocaleTimeString([], {hour12:false});}tick();setInterval(tick,1000);})();
+</script>
+
+<script>
+/* collapsible sections: every top-level <section> with a direct-child <h2> */
+(function(){
+var css = ".collapsible>h2{cursor:pointer;user-select:none}" +
+".collapsible>h2:hover{color:var(--live)}" +
+".sec-chev{display:inline-block;margin-right:8px;color:var(--accent);transition:transform .18s ease}" +
+".sec-collapsed .sec-chev{transform:rotate(-90deg)}" +
+".sec-collapsed>*:not(h2){display:none!important}";
+var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+document.querySelectorAll(".wrap>section").forEach(function(sec){
+  var h = null, i;
+  for (i = 0; i < sec.children.length; i++){ if (sec.children[i].tagName === "H2"){ h = sec.children[i]; break; } }
+  if (!h) return;
+  sec.classList.add("collapsible");
+  var chev = document.createElement("span");
+  chev.className = "sec-chev"; chev.textContent = "▼"; chev.setAttribute("aria-hidden","true");
+  h.insertBefore(chev, h.firstChild);
+  h.setAttribute("role","button"); h.tabIndex = 0; h.setAttribute("aria-expanded","true");
+  function toggle(){
+    var c = sec.classList.toggle("sec-collapsed");
+    h.setAttribute("aria-expanded", c ? "false" : "true");
+  }
+  h.addEventListener("click", toggle);
+  h.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); }
+  });
+});
+})();
+</script>
+
+</body>
+</html>

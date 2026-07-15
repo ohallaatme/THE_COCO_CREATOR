@@ -1,0 +1,29 @@
+{
+  "$comment": "Lifecycle hooks. Exit code 0 = allow/continue; exit 2 = block, stderr is shown to the agent. Event names map onto Cortex Code and other agent-runtime hook events (PreToolUse, PostToolUse, PreCompact, SessionStart, Stop).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "command": "python3 .cortex/hooks/scripts/pre_tool_gate.py"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "command": "python3 .cortex/hooks/scripts/post_tool_log.py"
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "*",
+        "command": "python3 .cortex/hooks/scripts/pre_compact_check.py"
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "command": "python3 .cortex/hooks/scripts/session_start.py"
+      }
+    ]
+  }
+}

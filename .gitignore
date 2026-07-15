@@ -1,0 +1,35 @@
+# OS / editor
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Secrets & credentials — never committed
+connections.toml
+.env
+*.p8
+*.pem
+rsa_key*
+
+# Runtime state: events live in logs, not source.
+# Policy and curated knowledge (gates.policy.json, PLAN.md, DECISIONS.md,
+# state/memory/) stay tracked; .gitkeep files preserve directory structure.
+.cortex/state/traces/
+.cortex/state/feedback/
+.cortex/state/tool-log/
+.cortex/state/locks/
+.cortex/state/gates/*.json
+.cortex/state/messages/**/*.json
+
+# Local per-user tool state (Cortex Code session cache incl. credentials)
+cortex/
+# Local runtime adapters are user-created, never committed (docs/RUNTIMES.md);
+# the shipped entry point is AGENT.md.
+CLAUDE.md
+.claude/
+
+# Build outputs (packaging/ builders) — never committed; rebuild from source
+dist/

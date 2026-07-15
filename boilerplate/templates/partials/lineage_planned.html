@@ -1,0 +1,45 @@
+<!-- Hand-authored planned-DAG lineage section for freshly scaffolded
+     instances. Reuses the dashboard's existing .xg / .node / .pend /
+     .inspector CSS. Sub-tokens ({{ALIAS}}, {{TASK_SHORT}}) are filled by
+     tools/start_wizard.py before insertion at {{BLOCK:lineage}}.
+     Every data-k here MUST have a matching key in
+     lineage_planned_data.js (enforced by the wizard and by tests). -->
+<section id="lineage">
+<h2>Lineage &mdash; the planned first build (drill in)</h2>
+<p class="xg-hint" style="margin:0 0 10px">planned execution graph &mdash; nodes fill in as the build runs; dashed = pending &middot; click any node &middot; lanes: who acts</p>
+<div class="xg">
+
+<div class="xg-lane"><div class="xg-label">Human<br>(HITL)</div><div class="xg-track">
+<button class="node pend" style="--nc:var(--tang)" data-k="h-plan">plan approval</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--tang)" data-k="h-fanin">explore fan-in review</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--tang)" data-k="h-pr">PR review</button>
+</div></div>
+
+<div class="xg-lane"><div class="xg-label">Orchestrator<br>&ldquo;{{ALIAS}}&rdquo;</div><div class="xg-track">
+<button class="node pend" style="--nc:var(--chrome-b)" data-k="s0-intake">S0 intake: {{TASK_SHORT}}</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--chrome-b)" data-k="s0-pattern">pattern-select</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--chrome-b)" data-k="s0-ledger">PLAN ledger</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--chrome-b)" data-k="s0-gate">plan gate (G2)</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--chrome-b)" data-k="s0-fanout">fan-out</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--chrome-b)" data-k="s5-fanin">fan-in / integrate</button><span class="xg-arrow">&rarr;</span>
+<button class="node pend" style="--nc:var(--chrome-b)" data-k="s5-report">report</button>
+</div></div>
+
+<div class="xg-lane"><div class="xg-label">Subagents<br>(parallel)</div><div class="xg-par">
+<div class="xg-col"><div class="xg-col-h" style="color:var(--sky)">E1 explore</div>
+<button class="node pend" style="--nc:var(--sky)" data-k="e1-recon">scope recon</button>
+<button class="node pend" style="--nc:var(--sky)" data-k="e1-summary">explorer summary</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:var(--sky)">E2 explore</div>
+<button class="node pend" style="--nc:var(--sky)" data-k="e2-recon">scope recon</button>
+<button class="node pend" style="--nc:var(--sky)" data-k="e2-summary">explorer summary</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:var(--sky)">E3 explore</div>
+<button class="node pend" style="--nc:var(--sky)" data-k="e3-recon">scope recon</button>
+<button class="node pend" style="--nc:var(--sky)" data-k="e3-summary">explorer summary</button></div>
+<div class="xg-col"><div class="xg-col-h" style="color:var(--green)">build</div>
+<button class="node pend" style="--nc:var(--green)" data-k="b-build">build</button>
+<button class="node pend" style="--nc:var(--green)" data-k="b-eval">eval</button></div>
+</div></div>
+
+<div class="inspector" id="xg-out"><h3>Drill in</h3><p>Select any node above to see what that stage will do for this instance and definitions of the framework concepts it exercises.</p></div>
+</div>
+</section>
